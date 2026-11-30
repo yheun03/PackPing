@@ -1,0 +1,166 @@
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:string';
+@use './tokens' as *;
+
+// =====================================================================
+// Typography - Figma 텍스트 스타일 이름 그대로 씁니다. (06. Typography Guide)
+//
+//   @include font(T5_KR_Sb);
+//   → font: 600 var(--ds-font-t5);   (= 크기/행간 글꼴 묶음 , PC 18px/26px , MO 16px/24px 자동 전환)
+//     letter-spacing: -0.025em;
+//
+//   @include font(T5_KR_Sb, 0.1);                                  → letter-spacing: 0.1em
+//   @include font(T5_KR_Sb, $w: Md, $s: 16px, $h: 1.5, $l: 4);      → 굵기 Md(500) , 크기 16px , 행간 1.5 , 자간 4em 로 바꿈
+//   @include font(T5_KR_Sb, (w: Md, s: 16px, h: 1.5, l: 4));        → 위와 같음 (Sass 키워드 인자는 $ 가 필요해 $ 없이 쓰려면 괄호로 묶음)
+//   font-weight: weight(Sb);                                         → 600 (크기는 물려받고 굵기만 - 강조 , 선택 상태)
+//   font-family: $font-mono;                                         → 코드 보기 (font() 다음에)
+//
+// - 크기($s) , px 행간($h)도 헤더의 글자 크기(--font-scale)를 따라갑니다. 굵기는 Lt , Rg , Md , Sb 이름 또는 숫자
+//
+// 이름 = {크기}_{언어}_{굵기}
+//   크기 D1~D6 (Display) , H1~H6 (Headline) , T1~T5 (Title) , B1~B4 (Body) , C1~C3 (Caption) , BUT1~BUT4 (Button)
+//   언어 KR (자간 -2.5%) , EN (자간 0)   - 버튼은 Figma 처럼 언어 없이 BUT2_Rg (= KR)
+//   굵기 Lt 300 , Rg 400 , Md 500 , Sb 600
+// 크기 , 행간 원본은 abstract/_tokens.scss ($ds-typography-pc / -mo), CSS 변수는 base/_typography-vars.scss
+// =====================================================================
+
+/// 본문 글꼴 (Pretendard) - :root 의 --font-main (base/_typography-vars.scss)
+$font-main: var(--font-main);
+
+/// 코드 , 숫자 맞춤 글꼴 (소스 보기 , 코드 예시)
+$font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+$font-weights: (
+    'lt': 300,
+    'rg': 400,
+    'md': 500,
+    'sb': 600,
+);
+
+$font-letter-spacing: (
+    'kr': -0.025em,
+    'en': 0,
+);
+
+// Figma 이름의 크기 부분 → 토큰 (BUT1 → btn1)
+@function -font-token($size) {
+    $key: string.to-lower-case($size);
+    @if string.index($key, 'but') == 1 {
+        $key: 'btn' + string.slice($key, 4);
+    }
+    @if not map.has-key($ds-typography-pc, $key) {
+        @error 'font(): `#{$size}` 는 없는 크기입니다. D1~D6 , H1~H6 , T1~T5 , B1~B4 , C1~C3 , BUT1~BUT4 중에서 고릅니다.';
+    }
+    @return $key;
+}
+
+// 'T5_KR_Sb' → (t5, kr, 600)
+@function font-style($name) {
+    $text: '#{$name}';
+    $parts: string.split($text, '_');
+    $count: list.length($parts);
+
+    @if $count < 2 or $count > 3 {
+        @if map.has-key($ds-typography-pc, string.to-lower-case($text)) {
+            @error 'font(#{$text}, …) 는 예전 사용법입니다. Figma 텍스트 스타일 이름으로 씁니다. 예) font(t5, sb) → font(T5_KR_Sb), font(b3, rg, en) → font(B3_EN_Rg)';
+        }
+        @error 'font(): `#{$text}` 는 Figma 텍스트 스타일 이름이 아닙니다. 예) T5_KR_Sb , B3_EN_Rg , BUT2_Rg';
+    }
+
+    $token: -font-token(list.nth($parts, 1));
+    $lang: 'kr';
+    @if $count == 3 {
+        $lang: string.to-lower-case(list.nth($parts, 2));
+    }
+    $weight-key: string.to-lower-case(list.nth($parts, $count));
+
+    @if not map.has-key($font-letter-spacing, $lang) {
+        @error 'font(): `#{$text}` 의 언어는 KR , EN 중 하나입니다.';
+    }
+    @if not map.has-key($font-weights, $weight-key) {
+        @error 'font(): `#{$text}` 의 굵기는 Lt , Rg , Md , Sb 중 하나입니다.';
+    }
+
+    @return ($token, $lang, map.get($font-weights, $weight-key));
+}
+
+/// Figma 굵기 이름 → 숫자: weight(Sb) → 600 (크기는 그대로 두고 굵기만 바꿀 때)
+@function weight($name) {
+    @if meta.type-of($name) == 'number' {
+        @return $name;
+    }
+    $value: map.get($font-weights, string.to-lower-case('#{$name}'));
+    @if $value == null {
+        @error 'weight(): `#{$name}` 는 Lt , Rg , Md , Sb 중 하나입니다.';
+    }
+    @return $value;
+}
+
+// 크기 , px 행간은 사용자 글자 크기 배율(--font-scale)을 곱합니다. (1.5 , 100% 같은 비율 행간은 그대로)
+@function -scaled($value) {
+    @if meta.type-of($value) == 'number' and (math.is-unitless($value) or math.unit($value) == '%' or math.unit($value) == 'em') {
+        @return $value;
+    }
+    @return calc(#{$value} * var(--font-scale, 1));
+}
+
+// 자간: 숫자만 주면 em (0.1 → 0.1em), 단위가 있으면 그대로
+@function -letter-spacing($value) {
+    @if meta.type-of($value) == 'number' and math.is-unitless($value) and $value != 0 {
+        @return $value * 1em;
+    }
+    @return $value;
+}
+
+/// Figma 텍스트 스타일 적용
+/// @param $name  Figma 텍스트 스타일 이름 (T5_KR_Sb)
+/// @param $l     자간 (숫자 = em) 또는 바꿀 값 묶음 (w: Md, s: 16px, h: 1.5, l: 4)
+/// @param $w     굵기 (Sb , Md 또는 숫자)
+/// @param $s     글자 크기 (16px , clamp(…))
+/// @param $h     행간 (24px , 100% , 1.5)
+@mixin font($name, $l: null, $w: null, $s: null, $h: null) {
+    @if meta.type-of($l) == 'map' {
+        $options: $l;
+        $l: map.get($options, 'l');
+        $w: map.get($options, 'w') or $w;
+        $s: map.get($options, 's') or $s;
+        $h: map.get($options, 'h') or $h;
+    }
+    $style: font-style($name);
+    $token: list.nth($style, 1);
+
+    $weight: list.nth($style, 3);
+    @if $w != null {
+        $weight: weight($w);
+    }
+    $size: var(--ds-font-#{$token}-size);
+    @if $s != null {
+        $size: -scaled($s);
+    }
+    $line-height: var(--ds-font-#{$token}-lh);
+    @if $h != null {
+        $line-height: -scaled($h);
+    }
+    $spacing: map.get($font-letter-spacing, list.nth($style, 2));
+    @if $l != null {
+        $spacing: -letter-spacing($l);
+    }
+
+    @if $s == null and $h == null {
+        // 크기 , 행간을 그대로 쓰면 :root 의 묶음 변수 하나로 (base/_typography-vars.scss)
+        font: #{$weight} var(--ds-font-#{$token});
+    } @else {
+        font: #{$weight} #{$size}/#{$line-height} $font-main;
+    }
+    letter-spacing: $spacing;
+}
+
+/// SCSS 계산에 PC 크기가 필요할 때 - typography-scale(T5_KR_Sb) → (size: 18px, lh: 26px)
+@function typography-scale($name) {
+    $token: list.nth(font-style($name), 1);
+    $value: map.get($ds-typography-pc, $token);
+    @return (size: list.nth($value, 1), lh: list.nth($value, 2));
+}

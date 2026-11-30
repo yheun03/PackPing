@@ -1,5 +1,6 @@
 export default defineNuxtConfig({
   ssr: true,
+  nitro: { prerender: { ignore: ['/PackPing/app/', '/app/'] } },
   devtools: { enabled: false },
   css: ['~/assets/scss/main.scss'],
   app: {

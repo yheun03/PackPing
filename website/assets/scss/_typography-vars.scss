@@ -1,0 +1,29 @@
+@use './abstract/tokens' as *;
+@use 'sass:list';
+
+// =====================================================================
+// Typography CSS 변수
+// font() mixin 이 아래 변수를 사용하므로, 767px 이하에서는 MO 크기로 자동 전환됩니다.
+// --font-main (글꼴) , --ds-font-{token}-size / --ds-font-{token}-lh
+// --ds-font-{token}: 크기/행간 글꼴 묶음 (font() mixin 이 font: 굵기 var(--ds-font-{token}) 로 써서 CSS 가 짧아짐)
+// --font-scale: 사용자가 헤더에서 고른 글자 크기 배율 (store/preferences.js setFontScale, 기본 1)
+// =====================================================================
+
+:root {
+    --font-main: #{$ds-font-family};
+
+    @each $token, $value in $ds-typography-pc {
+        --ds-font-#{$token}-size: calc(#{list.nth($value, 1)} * var(--font-scale, 1));
+        --ds-font-#{$token}-lh: calc(#{list.nth($value, 2)} * var(--font-scale, 1));
+        --ds-font-#{$token}: var(--ds-font-#{$token}-size) / var(--ds-font-#{$token}-lh) var(--font-main);
+    }
+}
+
+@media (max-width: $ds-breakpoint-mo) {
+    :root {
+        @each $token, $value in $ds-typography-mo {
+            --ds-font-#{$token}-size: calc(#{list.nth($value, 1)} * var(--font-scale, 1));
+            --ds-font-#{$token}-lh: calc(#{list.nth($value, 2)} * var(--font-scale, 1));
+        }
+    }
+}
