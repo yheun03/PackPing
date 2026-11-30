@@ -91,6 +91,7 @@ Android는 Android 8.0, API 26 이상을 대상으로 전체 미완료 물건과
 - `3eb1545`: 위젯 크기만 변경. iOS `PackPingWidget.swift`의 `limit`, Android `pack_widget_info.xml`의 최소 크기와 셀 수, `PackWidget.kt`의 `compact` 분기
 - `4416b00`: 이탈 알림 테스트. `home_screen.dart`의 `testDeparture`, 각 플랫폼의 메서드 채널, `PackLocation.swift`, `PackGeofences.kt`
 - `8afaabe`: 불필요한 설명과 장식용 라벨 제거. `home_screen.dart`의 제목과 빠른 등록 영역, `home_flow_test.dart`의 라벨 부재 확인
+- `29fde3e`: 잠금화면 위젯 가독성. `PackPingWidget.swift`의 `lockScreen` 분기에서 2줄 배치, 이름 21pt, 장소 12pt, 나머지 개수 표시와 긴 이름 축소를 설정
 
 ## 저장 구조
 
