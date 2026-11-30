@@ -49,6 +49,19 @@ void main() {
     expect(s.items.first.placeId, isNull);
     expect(s.items.first.done, true);
   });
+  test('드래그 이동은 물건 ID와 이름, 완료 상태를 유지한다', () {
+    final s = sample()..complete('laptop', true);
+    s.moveItem('laptop', 'cafe');
+    expect(s.items.first.id, 'laptop');
+    expect(s.items.first.name, '노트북');
+    expect(s.items.first.done, true);
+    expect(s.items.first.placeId, 'cafe');
+    expect(s.items.length, 3);
+    s.moveItem('laptop', null);
+    expect(s.items.first.placeId, isNull);
+    expect(() => s.moveItem('laptop', 'deleted'), throwsStateError);
+    expect(s.items.first.placeId, isNull);
+  });
   test('브라우저 저장소에서 새 저장 객체로 복원하고 완료를 취소한다', () async {
     SharedPreferences.setMockInitialValues({});
     await ChecklistStore().update(

@@ -88,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
+          scrollable: true,
           title: Text(item == null ? '물건 등록' : '물건 수정'),
           content: SizedBox(
             width: 360,
@@ -215,6 +216,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   String _filter = 'all';
+  String? _dragging;
   final Set<String> _expanded = {};
   String? get _quickPlace =>
       _filter == 'all' || _filter == 'none' ? null : _filter;
@@ -358,46 +360,164 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget itemRow(PackingItem item) => Row(
-    key: ValueKey(item.id),
-    children: [
-      Expanded(
-        child: CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          dense: true,
-          checkboxShape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(7),
-          ),
-          activeColor: PackColors.purple,
-          title: Text(
-            item.name,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: item.done ? FontWeight.w400 : FontWeight.w600,
-              color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
-              decoration: item.done ? TextDecoration.lineThrough : null,
+  Widget itemRow(PackingItem item) {
+    final row = Row(
+      key: ValueKey(item.id),
+      children: [
+        Expanded(
+          child: CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            dense: true,
+            checkboxShape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(7),
             ),
+            activeColor: PackColors.purple,
+            title: Text(
+              item.name,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: item.done ? FontWeight.w400 : FontWeight.w600,
+                color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
+                decoration: item.done ? TextDecoration.lineThrough : null,
+              ),
+            ),
+            value: item.done,
+            onChanged: busy ? null : (v) => toggleItem(item, v!),
           ),
-          value: item.done,
-          onChanged: busy ? null : (v) => toggleItem(item, v!),
+        ),
+        const Tooltip(
+          message: '길게 눌러 장소로 이동',
+          child: Icon(Icons.drag_indicator, size: 18, color: Color(0xFF767676)),
+        ),
+        PopupMenuButton<String>(
+          tooltip: '${item.name} 관리',
+          onSelected: (v) async {
+            if (v == 'edit') {
+              await itemDialog(item);
+            } else if (await confirm('물건 삭제', '${item.name}을 삭제할까요?')) {
+              await update((s) => s.items.removeWhere((i) => i.id == item.id));
+            }
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'edit', child: Text('이름과 장소 수정')),
+            PopupMenuItem(value: 'delete', child: Text('삭제')),
+          ],
+        ),
+      ],
+    );
+    final feedback = Material(
+      color: PackColors.yellow,
+      elevation: 8,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 200,
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(Icons.drive_file_move_outline),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                item.name,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
         ),
       ),
-      PopupMenuButton<String>(
-        tooltip: '${item.name} 관리',
-        onSelected: (v) async {
-          if (v == 'edit') {
-            await itemDialog(item);
-          } else if (await confirm('물건 삭제', '${item.name}을 삭제할까요?')) {
-            await update((s) => s.items.removeWhere((i) => i.id == item.id));
-          }
-        },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'edit', child: Text('이름과 장소 수정')),
-          PopupMenuItem(value: 'delete', child: Text('삭제')),
-        ],
+    );
+    void started() => setState(() => _dragging = item.id);
+    void ended(DraggableDetails _) {
+      if (mounted) setState(() => _dragging = null);
+    }
+
+    if (busy) return row;
+    final touch =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android;
+    if (touch) {
+      return LongPressDraggable<String>(
+        key: ValueKey('drag-${item.id}'),
+        data: item.id,
+        delay: const Duration(milliseconds: 300),
+        feedback: feedback,
+        onDragStarted: started,
+        onDragEnd: ended,
+        childWhenDragging: Opacity(opacity: .3, child: row),
+        child: row,
+      );
+    }
+    return Draggable<String>(
+      key: ValueKey('drag-${item.id}'),
+      data: item.id,
+      feedback: feedback,
+      onDragStarted: started,
+      onDragEnd: ended,
+      childWhenDragging: Opacity(opacity: .3, child: row),
+      child: row,
+    );
+  }
+
+  Future<void> moveItem(String id, String? destination, String label) async {
+    final before = data!.items.where((i) => i.id == id).firstOrNull;
+    if (before == null || before.placeId == destination) return;
+    if (!await update((s) => s.moveItem(id, destination)) || !mounted) return;
+    if (_filter != 'all') setState(() => _filter = destination ?? 'none');
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${before.name}, $label${label == '장소 없음' ? '으로' : '로'} 옮겼어요.',
+        ),
+        action: SnackBarAction(
+          label: '되돌리기',
+          onPressed: () async {
+            await update(
+              (s) => s.moveItem(
+                id,
+                s.places.any((p) => p.id == before.placeId)
+                    ? before.placeId
+                    : null,
+              ),
+            );
+            if (mounted && _filter != 'all') {
+              setState(
+                () => _filter =
+                    data!.items.where((i) => i.id == id).firstOrNull?.placeId ??
+                    'none',
+              );
+            }
+          },
+        ),
       ),
-    ],
+    );
+  }
+
+  Widget placeDropTarget(
+    String? id,
+    String label,
+    Widget child, {
+    bool tray = false,
+  }) => DragTarget<String>(
+    key: ValueKey('${tray ? 'tray' : 'chip'}-drop-${id ?? 'none'}'),
+    onWillAcceptWithDetails: (details) =>
+        !busy &&
+        data!.items.any((i) => i.id == details.data && i.placeId != id),
+    onAcceptWithDetails: (details) => moveItem(details.data, id, label),
+    builder: (_, candidates, rejected) => AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: candidates.isNotEmpty ? PackColors.mint : Colors.transparent,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: candidates.isNotEmpty ? PackColors.purple : Colors.transparent,
+          width: 2,
+        ),
+      ),
+      child: child,
+    ),
   );
 
   Widget group(String? id, String name, {Place? place}) {
@@ -635,6 +755,48 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    bottomNavigationBar: _dragging == null
+        ? null
+        : SafeArea(
+            child: Material(
+              color: PackColors.yellow,
+              elevation: 12,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      '어디로 옮길까요? 장소 위에 놓아주세요.',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          placeDropTarget(
+                            null,
+                            '장소 없음',
+                            const Chip(label: Text('장소 없음')),
+                            tray: true,
+                          ),
+                          ...data!.places.map(
+                            (p) => placeDropTarget(
+                              p.id,
+                              p.name,
+                              Chip(label: Text(p.name)),
+                              tray: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
     appBar: AppBar(
       title: Row(
         mainAxisSize: MainAxisSize.min,
@@ -854,14 +1016,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String selectedPlaceName() =>
       data!.places.where((p) => p.id == _quickPlace).firstOrNull?.name ??
       '장소 없음';
-  Widget filterChip(String value, String label) => Padding(
-    padding: const EdgeInsets.only(right: 6),
-    child: ChoiceChip(
-      label: Text(label),
-      selected: _filter == value,
-      onSelected: busy ? null : (_) => setState(() => _filter = value),
-    ),
-  );
+  Widget filterChip(String value, String label) {
+    final chip = Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: _filter == value,
+        onSelected: busy ? null : (_) => setState(() => _filter = value),
+      ),
+    );
+    return value == 'all'
+        ? chip
+        : placeDropTarget(value == 'none' ? null : value, label, chip);
+  }
+
   List<Widget> visibleGroups() {
     if (_filter == 'none') return [group(null, '장소 없음')];
     if (_filter != 'all') {

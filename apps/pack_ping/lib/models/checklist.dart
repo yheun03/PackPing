@@ -113,6 +113,22 @@ class Checklist {
     }
   }
 
+  void moveItem(String id, String? placeId) {
+    if (placeId != null && !places.any((p) => p.id == placeId)) {
+      throw StateError('옮길 장소가 없어졌어요. 다른 장소를 골라주세요.');
+    }
+    final item = items.where((i) => i.id == id).firstOrNull;
+    if (item == null) return;
+    saveItem(
+      PackingItem(
+        id: item.id,
+        name: item.name,
+        placeId: placeId,
+        done: item.done,
+      ),
+    );
+  }
+
   void deletePlace(String id) {
     places.removeWhere((p) => p.id == id);
     for (var n = 0; n < items.length; n++) {
