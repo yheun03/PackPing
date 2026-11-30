@@ -76,13 +76,29 @@ struct PackingView: View {
       if lockScreen {
         if let item = entry.items.first {
           Button(intent: CompletePackingItem(itemID: item.id)) {
-            VStack(alignment: .leading, spacing: 2) {
-              Text("\(item.place)에서 \(item.action ? "할 일" : "챙길 것")")
-                .font(.system(size: 12, weight: .medium)).lineLimit(1)
-              Label(item.name, systemImage: "circle")
-                .font(.system(size: 15, weight: .bold)).lineLimit(1)
-              Text("총 \(entry.items.count)개 남음").font(.system(size: 10))
+            VStack(alignment: .leading, spacing: 4) {
+              HStack(spacing: 6) {
+                Text(item.place == "장소 없음" ? item.place : "\(item.place)에서")
+                  .font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                  .layoutPriority(1)
+                Spacer(minLength: 0)
+                if remaining > 0 {
+                  Text("+\(remaining)개")
+                    .font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                }
+              }
+              HStack(spacing: 7) {
+                Image(systemName: item.action ? "circle.dotted" : "circle")
+                  .font(.system(size: 17, weight: .medium))
+                Text(item.name)
+                  .font(.system(size: 21, weight: .bold))
+                  .lineLimit(1).minimumScaleFactor(0.8)
+                  .frame(maxWidth: .infinity, alignment: .leading)
+              }
             }
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
           }.buttonStyle(.plain)
             .accessibilityLabel("\(item.place)에서 \(item.name), 누르면 완료")
         } else { Text(emptyTitle).font(.caption).lineLimit(2) }
