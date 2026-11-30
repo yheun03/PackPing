@@ -34,3 +34,8 @@ key.properties
 *.p12
 *.mobileprovision
 *.p8
+*.iml
+**/android/.kotlin/
+# Nuxt also creates a dist symlink, which a trailing slash does not ignore.
+/website/dist
+/artifacts/
