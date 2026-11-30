@@ -163,7 +163,7 @@ GitHub Pages 설정에서 Source를 GitHub Actions로 선택하고, **외부 배
 5. 새 시뮬레이터에서 RunnerTests와 위젯의 완료 상태 공유를 확인하고, 실제 iPhone에서 잠금화면 버튼, 재실행, 권한 거부, 백그라운드 영역 이탈을 확인합니다.
 6. `flutter build ipa --release` 후 아카이브를 검토합니다. 별도 요청이 있으면 App Store Connect 업로드와 TestFlight 내부 테스터 설정을 진행합니다.
 
-인증서, 프로비저닝 프로파일, App Store Connect API 키는 저장소에 넣지 않습니다. 현재 Xcode와 Apple 계정 및 서명 검증이 남아 있습니다.
+인증서, 프로비저닝 프로파일, App Store Connect API 키는 저장소에 넣지 않습니다. Xcode는 설치되었으며 활성 개발 도구 선택과 iOS 빌드, Apple 계정 및 서명 검증이 남아 있습니다.
 
 ## Google Play 내부 테스트 준비
 
@@ -197,6 +197,6 @@ flutter build appbundle --release
 
 ## 검증 상태
 
-공통 분석과 테스트, Android 디버그 빌드, 에뮬레이터 통합 테스트, Nuxt와 Flutter 웹 빌드, 브라우저 저장 상태 복원은 확인했습니다. iOS는 Swift 구문, 공유 저장소 타입 검사, plist와 Xcode 프로젝트 파일 검사까지 수행했습니다. 전체 Xcode가 없어 iOS 시뮬레이터 빌드와 위젯 동작은 검증하지 못했습니다.
+공통 분석과 테스트, Android 디버그 빌드, 에뮬레이터 통합 테스트, Nuxt와 Flutter 웹 빌드, 브라우저 저장 상태 복원은 확인했습니다. iOS는 Swift 구문, 공유 저장소 타입 검사, plist와 Xcode 프로젝트 파일 검사까지 수행했습니다. 후속 확인에서 Xcode 27.2 설치를 확인했습니다. 위젯 제품 이름 설정을 보완했으며, 기본 개발 도구가 Command Line Tools로 선택되어 네이티브 의존성 빌드가 중단됐습니다. `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 설정 후 iOS 시뮬레이터 빌드와 위젯 동작 검증이 필요합니다.
 
 정확한 명령과 결과, 실기기에서 남은 시나리오는 [검증 기록](docs/VALIDATION.md)을 참고하세요.

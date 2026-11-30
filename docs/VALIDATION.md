@@ -78,3 +78,11 @@
 - [Android 백그라운드 위치 권한](https://developer.android.com/develop/sensors-and-location/location/permissions/background)
 - [Apple 대화형 위젯](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)
 - [Apple 영역 감시](https://developer.apple.com/documentation/corelocation/monitoring-the-user-s-proximity-to-geographic-regions)
+
+## Xcode 설치 후 추가 확인
+
+- Xcode 27.2와 iOS 27.2 런타임 설치를 확인했고 iPhone 18 Pro 시뮬레이터를 부팅했습니다.
+- 첫 실제 빌드에서 위젯 PRODUCT_NAME 누락으로 확장 출력 경로가 비는 문제가 발견되어 모든 위젯 구성에 `$(TARGET_NAME)`을 지정했습니다.
+- 재시도 시 위젯 출력 충돌은 사라졌으나 `objective_c` 네이티브 빌드 훅이 iOS SDK 경로를 찾지 못해 중단됐습니다. 기본 개발 도구는 아직 `/Library/Developer/CommandLineTools`입니다.
+- 빌드 명령의 `DEVELOPER_DIR` 지정만으로는 격리된 네이티브 빌드 훅에 설정이 전달되지 않았습니다. 관리자 인증이 필요한 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`를 사용자에게 안내했습니다.
+- iOS 앱 실행 성공을 확인한 상태는 아닙니다. 설정 완료 후 빌드를 다시 진행해야 합니다.
