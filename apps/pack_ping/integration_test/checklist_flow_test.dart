@@ -20,6 +20,10 @@ void main() {
         220,
         scrollable: find.byType(Scrollable).first,
       );
+      await Scrollable.ensureVisible(
+        tester.element(finder.first),
+        alignment: .5,
+      );
       await tester.pumpAndSettle();
     }
 
@@ -41,7 +45,13 @@ void main() {
     await tester.tap(find.byType(Checkbox).first);
     await tester.pumpAndSettle();
     expect((await store.read()).items.single.done, false);
-    await tester.ensureVisible(find.text('장소 등록'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(
+      tester.element(find.text('장소 등록')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('장소 등록'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, '집');
@@ -53,7 +63,11 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '저장'));
     await tester.pumpAndSettle();
     expect((await store.read()).places.single.name, '집');
-    await tester.ensureVisible(find.text('전체'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('전체')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('전체'));
     await tester.pumpAndSettle();
     await reveal(find.byTooltip('사원증 관리'));
@@ -77,6 +91,13 @@ void main() {
     await tester.tap(find.text('이름과 장소 수정'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '출입 사원증');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(
+      tester.element(find.byType(DropdownButtonFormField<String>)),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('집').last);
@@ -111,11 +132,18 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '노트북');
     await tester.tap(find.byTooltip('물건 추가'));
     await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byTooltip('노트북 관리'),
       220,
       scrollable: find.byType(Scrollable).first,
     );
+    await Scrollable.ensureVisible(
+      tester.element(find.byTooltip('노트북 관리')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('노트북 관리'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('이름과 장소 수정'));
