@@ -83,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String newId() => DateTime.now().microsecondsSinceEpoch.toString();
   Future<void> itemDialog([PackingItem? item]) async {
     final name = TextEditingController(text: item?.name);
+    String? nameError;
     var placeId = item == null ? _quickPlace : item.placeId;
     final route = DialogRoute<PackingItem>(
       context: context,
@@ -99,7 +100,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   controller: name,
                   autofocus: true,
                   maxLength: 80,
-                  decoration: const InputDecoration(labelText: '물건 이름'),
+                  decoration: InputDecoration(labelText: '물건 이름', errorText: nameError),
+                  onChanged: (_) { if (nameError != null) setDialog(() => nameError = null); },
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: placeId ?? '',
@@ -123,7 +125,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             FilledButton(
               onPressed: () {
-                if (name.text.trim().isEmpty) return;
+                if (name.text.trim().isEmpty) {
+                  setDialog(() => nameError = '챙길 물건 이름을 입력해주세요.');
+                  return;
+                }
                 Navigator.pop(
                   ctx,
                   PackingItem(
@@ -144,7 +149,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await route.completed;
     name.dispose();
     if (!mounted) return;
-    if (result != null) await update((s) => s.saveItem(result));
+    if (result != null) {
+      await update((s) {
+        final latest = s.items.where((i) => i.id == result.id).firstOrNull;
+        if (item != null && latest == null) return;
+        s.saveItem(
+          PackingItem(
+            id: result.id,
+            name: result.name,
+            placeId: result.placeId,
+            done: latest?.done ?? result.done,
+          ),
+        );
+      });
+    }
   }
 
   Future<void> placeDialog([Place? place]) async {
@@ -468,7 +486,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${before.name}, $label${label == '장소 없음' ? '으로' : '로'} 옮겼어요.',
+          '${before.name} 이동 완료 → $label',
         ),
         action: SnackBarAction(
           label: '되돌리기',

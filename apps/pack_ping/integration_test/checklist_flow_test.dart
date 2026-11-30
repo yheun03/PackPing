@@ -100,4 +100,25 @@ void main() {
     await tester.pumpAndSettle();
     expect((await store.read()).items, isEmpty);
   });
+  testWidgets('수정 창을 연 동안 바뀐 완료 상태를 이름 저장이 덮어쓰지 않는다', (tester) async {
+    final store = ChecklistStore();
+    await store.update((s) { s.items.clear(); s.places.clear(); });
+    await tester.pumpWidget(const PackPingApp());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '노트북');
+    await tester.tap(find.byTooltip('물건 추가'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byTooltip('노트북 관리'), 220, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byTooltip('노트북 관리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('이름과 장소 수정'));
+    await tester.pumpAndSettle();
+    final id = (await store.read()).items.single.id;
+    await store.update((s) => s.complete(id, true));
+    await tester.enterText(find.byType(TextField).last, '업무용 노트북');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect((await store.read()).items.single.done, true);
+    expect((await store.read()).items.single.name, '업무용 노트북');
+  });
 }
