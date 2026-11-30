@@ -78,15 +78,40 @@ final class PackLocation: NSObject, CLLocationManagerDelegate {
   func locationManager(_ manager: CLLocationManager, didDetermineState state: CLRegionState, for region: CLRegion) {
     if state == .inside { _ = try? PackStore.transition(region.identifier, entering: true) }
   }
+  func testNotification(_ placeID: String, completion: @escaping (String) -> Void) {
+    do {
+      let state = try PackStore.read()
+      guard (state["places"] as? [[String: Any]] ?? []).contains(where: { $0["id"] as? String == placeID }) else {
+        completion("장소가 삭제됐어요."); return
+      }
+      let items = PackStore.pending(state, place: placeID)
+      guard !items.isEmpty else { completion("모두 완료했어요. 테스트 알림을 보내지 않아요."); return }
+      try notify(placeID, items: items, test: true) { error in
+        DispatchQueue.main.async {
+          completion(error.map { "테스트 알림 오류: \($0.localizedDescription)" } ?? "약 3초 후 테스트 알림이 도착해요. 소리와 진동은 알림 설정을 따라요.")
+        }
+      }
+    } catch { completion("테스트 알림 오류: \(error.localizedDescription)") }
+  }
+  private func notify(_ placeID: String, items: [[String: Any]], test: Bool, completion: ((Error?) -> Void)? = nil) throws {
+    guard !items.isEmpty else { return }
+    let state = try PackStore.read()
+    let place = (state["places"] as? [[String: Any]] ?? []).first { $0["id"] as? String == placeID }?["name"] as? String ?? "이 장소"
+    let content = UNMutableNotificationContent()
+    content.title = "\(test ? "[테스트] " : "")\(place)에서 확인할 \(items.count)개"
+    content.body = items.compactMap { item -> String? in
+      guard let name = item["name"] as? String else { return nil }
+      return "\(item["kind"] as? String == "action" ? "할 일" : "챙기기"): \(name)"
+    }.joined(separator: "\n")
+    content.sound = .default
+    content.userInfo = ["placeId": placeID, "test": test]
+    let trigger = test ? UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false) : nil
+    UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "\(test ? "test" : "exit"):\(placeID)", content: content, trigger: trigger), withCompletionHandler: completion)
+  }
   func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
     do {
       let remaining = try PackStore.transition(region.identifier, entering: false)
-      guard let first = remaining.first, let name = first["name"] as? String else { return }
-      let content = UNMutableNotificationContent()
-      content.title = "\(name)\(remaining.count > 1 ? " 외 \(remaining.count - 1)개" : "") 챙겼어요?"
-      content.body = remaining.compactMap { $0["name"] as? String }.joined(separator: ", ")
-      content.sound = .default
-      UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "exit:\(region.identifier)", content: content, trigger: nil))
+      try notify(region.identifier, items: remaining, test: false)
     } catch { monitorError = error.localizedDescription }
   }
 }

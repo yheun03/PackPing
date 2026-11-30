@@ -576,6 +576,96 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ),
   );
 
+  Future<void> testDeparture(Place place) async {
+    final latest = await store.read();
+    if (!mounted) return;
+    final pending = latest.pending(place.id);
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: Text('${place.name} 이탈 알림 ${isMobile ? '테스트' : '미리보기'}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              pending.isEmpty
+                  ? '모두 완료했어요. 이 장소를 떠나도 알림을 보내지 않아요.'
+                  : '${place.name}에서 확인할 ${pending.length}개',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            ...pending.map(
+              (i) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('${i.isAction ? '할 일' : '챙기기'}: ${i.name}'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isMobile
+                  ? '테스트를 보내면 약 3초 후 실제 알림이 도착해요. 기본 알림음과 진동은 기기의 무음, 집중 모드, 알림 설정을 따라요. 위치 권한은 필요 없고 실제 이탈 감지 상태나 완료 상태는 바꾸지 않아요.'
+                  : '웹에서는 내용만 미리 볼 수 있어요. 실제 백그라운드 알림과 소리, 진동 테스트는 모바일 앱에서 사용해주세요.',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('닫기'),
+          ),
+          if (isMobile && pending.isNotEmpty)
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('테스트 보내기'),
+            ),
+        ],
+      ),
+    );
+    if (send != true || !mounted) return;
+    try {
+      final allowed = await mobileChannel.invokeMethod<bool>(
+        'notificationPermission',
+      );
+      if (!mounted) return;
+      if (allowed != true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('알림이 꺼져 있어요. 알림 설정에서 허용해주세요.'),
+            action: SnackBarAction(
+              label: '알림 설정',
+              onPressed: () =>
+                  mobileChannel.invokeMethod('notificationSettings'),
+            ),
+          ),
+        );
+        return;
+      }
+      final message = await mobileChannel.invokeMethod<String>(
+        'testNotification',
+        {'placeId': place.id},
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message ?? '테스트 알림을 요청했어요.'),
+            action: SnackBarAction(
+              label: '알림 설정',
+              onPressed: () =>
+                  mobileChannel.invokeMethod('notificationSettings'),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('알림 테스트를 보내지 못했어요. $e')));
+      }
+    }
+  }
+
   Widget group(String? id, String name, {Place? place}) {
     final items = data!.items.where((i) => i.placeId == id).toList();
     final pending = items.where((i) => !i.done).toList();
@@ -676,6 +766,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       child: Icon(Icons.notifications_none, size: 18),
                     ),
                 ],
+              ),
+            ),
+          if (place != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: busy ? null : () => testDeparture(place),
+                icon: const Icon(Icons.notifications_active_outlined, size: 16),
+                label: Text(isMobile ? '이탈 알림 테스트' : '이탈 알림 미리보기'),
               ),
             ),
           Padding(

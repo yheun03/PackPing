@@ -68,10 +68,15 @@ object PackGeofences {
             catch (e: SecurityException) { finish(e) }
         }.addOnFailureListener { finish(it) }
     }
-    fun notify(c: Context, placeId: String, items: List<org.json.JSONObject>) {
+    fun notify(c: Context, placeId: String, items: List<org.json.JSONObject>, test: Boolean = false) {
         if (items.isEmpty()) return
         val manager = c.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel("packing", "챙길 물건 알림", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel("packing", "물건과 할 일 알림", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "장소를 떠날 때 남은 물건과 할 일을 알려요."
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 250, 150, 250)
+        })
+        if (!manager.areNotificationsEnabled() || manager.getNotificationChannel("packing")?.importance == NotificationManager.IMPORTANCE_NONE) return
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val first = items.first()
         val id = first.getString("id")
@@ -79,16 +84,21 @@ object PackGeofences {
             .setAction("complete").setData(android.net.Uri.parse("packping://complete/$id"))
             .putExtra("itemId", id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val names = items.joinToString(", ") { it.getString("name") }
+        val state = PackStore.read(c)
+        val places = state.getJSONArray("places")
+        val place = (0 until places.length()).map { places.getJSONObject(it) }.find { it.getString("id") == placeId }?.getString("name") ?: "이 장소"
+        val names = items.joinToString("\n") { "${if (it.optString("kind") == "action") "할 일" else "챙기기"}: ${it.getString("name")}" }
         val publicVersion = Notification.Builder(c, "packing").setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("PackPing").setContentText("챙길 물건이 있어요.").build()
+            .setContentTitle("PackPing").setContentText("확인할 물건과 할 일이 있어요.").build()
         val notification = Notification.Builder(c, "packing").setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("${first.getString("name")}${if (items.size > 1) " 외 ${items.size - 1}개" else ""} 챙겼어요?")
+            .setContentTitle("${if (test) "[테스트] " else ""}${place}에서 확인할 ${items.size}개")
             .setContentText(names).setStyle(Notification.BigTextStyle().bigText(names))
-            .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true)
+            .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(!test)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(publicVersion)
-            .addAction(Notification.Action.Builder(null, "${first.getString("name")} 챙겼어요", complete).build()).build()
-        manager.notify(placeId, 1, notification)
+            .addAction(Notification.Action.Builder(null, "${first.getString("name")} ${if (first.optString("kind") == "action") "했어요" else "챙겼어요"}", complete).build()).build()
+        val tag = if (test) "test:$placeId" else placeId
+        if (test) manager.cancel(tag, 1)
+        manager.notify(tag, 1, notification)
     }
 }
 

@@ -8,13 +8,15 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PackStoreTest {
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val fixture = """{"schema":1,"revision":1,"places":[{"id":"home","name":"집","enabled":true},{"id":"cafe","name":"카페","enabled":true}],"items":[{"id":"laptop","name":"노트북","placeId":"home","done":false},{"id":"badge","name":"사원증","placeId":"home","done":false},{"id":"charger","name":"충전기","placeId":"cafe","done":false}]}"""
     @Before fun seed() {
+        InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         context.getSharedPreferences("pack_ping", 0).edit().clear().commit()
         assertTrue(PackStore.save(context, 0, fixture))
     }
-    @After fun clean() { context.getSharedPreferences("pack_ping", 0).edit().clear().commit() }
+    @After fun clean() { context.getSystemService(android.app.NotificationManager::class.java).cancelAll(); context.getSharedPreferences("pack_ping", 0).edit().clear().commit() }
     @Test fun widgetCompletionLeavesOnlyBadgeForHomeExit() {
         CompleteReceiver().onReceive(context, android.content.Intent().putExtra("itemId", "laptop"))
         val remaining = PackStore.exit(context, "home")
@@ -60,4 +62,22 @@ class PackStoreTest {
         assertEquals(1008L, factory.getItemId(11))
     }
 
+    @Test fun testNotificationNamesPlaceAndActionsWithoutConsumingExit() {
+        val state = PackStore.read(context)
+        state.getJSONArray("items").getJSONObject(0).put("kind", "action").put("registrations", 3).put("name", "창문 닫기")
+        state.put("revision", 2)
+        assertTrue(PackStore.save(context, 1, state.toString()))
+        PackGeofences.notify(context, "home", PackStore.pending(state, "home", true), true)
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        val notification = manager.activeNotifications.single { it.tag == "test:home" }.notification
+        assertEquals("[테스트] 집에서 확인할 2개", notification.extras.getString(android.app.Notification.EXTRA_TITLE))
+        assertTrue(notification.extras.getString(android.app.Notification.EXTRA_TEXT)!!.contains("할 일: 창문 닫기"))
+        assertFalse(notification.extras.getString(android.app.Notification.EXTRA_TEXT)!!.contains("충전기"))
+        assertEquals(2, PackStore.exit(context, "home").size)
+        assertTrue(PackStore.exit(context, "home").isEmpty())
+        CompleteReceiver().onReceive(context, android.content.Intent().putExtra("itemId", "laptop"))
+        val action = PackStore.read(context).getJSONArray("items").getJSONObject(0)
+        assertEquals("action", action.getString("kind"))
+        assertEquals(3, action.getInt("registrations"))
+    }
 }

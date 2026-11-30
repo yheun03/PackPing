@@ -52,6 +52,7 @@ struct CompletePackingItem: AppIntent {
   func perform() async throws -> some IntentResult {
     try PackStore.complete(itemID)
     UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     WidgetCenter.shared.reloadAllTimelines()
     return .result()
   }
