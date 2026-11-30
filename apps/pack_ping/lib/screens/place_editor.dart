@@ -105,6 +105,7 @@ class _PlaceEditorState extends State<PlaceEditor> {
       setState(() => message = '출발 알림을 쓰려면 현재 위치나 검색 결과를 먼저 선택해주세요.');
       return;
     }
+    FocusScope.of(context).unfocus();
     Navigator.pop(
       context,
       Place(
@@ -124,6 +125,24 @@ class _PlaceEditorState extends State<PlaceEditor> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.place == null ? '어디서 챙길까요?' : '장소 수정')),
+    bottomNavigationBar: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+          child: Center(
+            heightFactor: 1,
+            child: SizedBox(
+              width: 592,
+              child: FilledButton(
+                onPressed: locating || searching ? null : save,
+                child: const Text('저장'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
@@ -288,11 +307,6 @@ class _PlaceEditorState extends State<PlaceEditor> {
                   ),
                 ),
               const SizedBox(height: 28),
-              FilledButton(
-                onPressed: locating || searching ? null : save,
-                child: const Text('저장'),
-              ),
-              const SizedBox(height: 8),
               const Text(
                 '위치를 고르지 않고 장소 이름만 저장해도 괜찮아요.',
                 textAlign: TextAlign.center,
