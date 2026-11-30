@@ -10,60 +10,342 @@ $line: map.get($ds-line-color, 'regular');
 $muted: map.get($ds-font-color, '03-gray');
 $surface: map.get($ds-bg-color, 'regular');
 
-@font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url('../fonts/Pretendard-Regular.subset.woff2') format('woff2'); }
-@font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url('../fonts/Pretendard-SemiBold.subset.woff2') format('woff2'); }
+@font-face {
+  font-family: Pretendard;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Pretendard-Regular.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: Pretendard;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+}
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-body { margin: 0; color: $ink; background: map.get($ds-bg-color, 'white'); @include font(B2_KR_Rg); word-break: keep-all; }
-a { color: inherit; text-decoration: none; }
-button, a { -webkit-tap-highlight-color: transparent; }
-a:focus-visible { outline: 3px solid $brand; outline-offset: 5px; }
-h1, h2, h3, p { margin-top: 0; }
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  color: $ink;
+  background: map.get($ds-bg-color, 'white');
+  @include font(B2_KR_Rg);
+  word-break: keep-all;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a:focus-visible {
+  outline: 3px solid $brand;
+  outline-offset: 5px;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
 
 .home {
-  max-width: 1200px; padding: 0 40px; margin: 0 auto;
-  &__header { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px 0; border-bottom: 1px solid $line; }
-  &__brand { @include font(H5_KR_Sb); font-weight: 600; letter-spacing: -1px; span { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: $brand; color: white; @include font(H6_KR_Sb); } }
-  &__nav { display: flex; gap: 28px; @include font(B3_KR_Rg); }
-  &__hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 80px; align-items: center; padding: 100px 0; }
-  &__eyebrow { color: $brand; @include font(C1_KR_Rg); font-weight: 600; letter-spacing: 1px; margin-bottom: 18px; }
-  h1 { @include font(D4_KR_Sb); margin-bottom: 28px; }
-  &__lead { max-width: 420px; @include font(T5_KR_Rg); color: $muted; margin-bottom: 32px; }
+  max-width: 1200px;
+  padding: 0 40px;
+  margin: 0 auto;
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid $line;
+  }
+  &__brand {
+    @include font(H5_KR_Sb);
+    font-weight: 600;
+    letter-spacing: -1px;
+    span {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: $brand;
+      color: white;
+      @include font(H6_KR_Sb);
+    }
+  }
+  &__nav {
+    display: flex;
+    gap: 28px;
+    @include font(B3_KR_Rg);
+  }
+  &__hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 80px;
+    align-items: center;
+    padding: 100px 0;
+  }
+  &__eyebrow {
+    color: $brand;
+    @include font(C1_KR_Rg);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    @include font(D4_KR_Sb);
+    margin-bottom: 28px;
+  }
+  &__lead {
+    max-width: 420px;
+    @include font(T5_KR_Rg);
+    color: $muted;
+    margin-bottom: 32px;
+  }
 
-  &__caption, &__note, &__preview-note { @include font(C1_KR_Rg); color: $muted; }
-  &__caption { margin: 12px 0 28px; }
-  &__stores { display: flex; flex-wrap: wrap; gap: 18px; @include font(C1_KR_Rg); small { display: block; color: $muted; } }
-  &__preview { background: map.get($ds-bg-color, 'white'); padding: 28px; border: 1px solid $line; border-radius: 22px; box-shadow: 14px 20px 0 $surface;  }
-  &__preview-top { display: flex; justify-content: space-between; font-weight: 600; padding-bottom: 20px; border-bottom: 1px solid $line; }
-  &__preview-label { margin: 24px 0 8px; @include font(C1_KR_Rg); color: $muted; }
-  &__preview h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; @include font(H4_KR_Sb); span { border-radius: 20px; background: $surface; padding: 3px 12px; @include font(C2_KR_Rg); } }
-  &__sample { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid $line; @include font(T5_KR_Rg); span { @include font(H5_KR_Sb); } small { margin-left: auto; @include font(C3_KR_Rg); } &--done { color: $muted; } }
-  &__notification { display: flex; gap: 14px; background: $surface; border-radius: 12px; padding: 18px; margin-top: 24px; p { @include font(C2_KR_Rg); margin: 4px 0 0; } }
-  &__preview-note { margin: 12px 0 0; text-align: center; }
-  &__section { border-top: 1px solid $line; padding: 72px 0; h2 { @include font(H3_KR_Sb); margin-bottom: 32px; } }
-  &__examples { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-  &__example { border-left: 2px solid $brand; padding: 0 24px; h3 { @include font(H5_KR_Sb); margin: 8px 0 12px; } p { max-width: 390px; color: $muted; } ul { list-style: none; padding: 0; margin-bottom: 0; } li { padding: 6px 0; } }
-  &__number { color: $brand; @include font(C1_KR_Rg); }
-  &__note { margin: 28px 0 0; }
-  &__table-wrap { overflow-x: auto; }
-  &__table { border-collapse: collapse; min-width: 620px; width: 100%; text-align: left; @include font(B3_KR_Rg); caption { text-align: left; padding-bottom: 12px; @include font(C1_KR_Rg); color: $muted; } th, td { border-bottom: 1px solid $line; padding: 18px 12px; } thead { background: $surface; } tbody th { font-weight: 600; } }
-  &__privacy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; h3 { @include font(T5_KR_Rg); } p { color: $muted; @include font(B3_KR_Rg); } }
-  &__closing { padding: 50px 24px; background: $surface; border-radius: 16px; text-align: center; h2 { @include font(H3_KR_Sb); } }
-  &__footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 24px; padding: 40px 0; @include font(C1_KR_Rg); p { flex: 1; margin: 0; } }
+  &__caption,
+  &__note,
+  &__preview-note {
+    @include font(C1_KR_Rg);
+    color: $muted;
+  }
+  &__caption {
+    margin: 12px 0 28px;
+  }
+  &__stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    @include font(C1_KR_Rg);
+    small {
+      display: block;
+      color: $muted;
+    }
+  }
+  &__preview {
+    background: map.get($ds-bg-color, 'white');
+    padding: 28px;
+    border: 1px solid $line;
+    border-radius: 22px;
+    box-shadow: 14px 20px 0 $surface;
+  }
+  &__preview-top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    padding-bottom: 20px;
+    border-bottom: 1px solid $line;
+  }
+  &__preview-label {
+    margin: 24px 0 8px;
+    @include font(C1_KR_Rg);
+    color: $muted;
+  }
+  &__preview h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    @include font(H4_KR_Sb);
+    span {
+      border-radius: 20px;
+      background: $surface;
+      padding: 3px 12px;
+      @include font(C2_KR_Rg);
+    }
+  }
+  &__sample {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid $line;
+    @include font(T5_KR_Rg);
+    span {
+      @include font(H5_KR_Sb);
+    }
+    small {
+      margin-left: auto;
+      @include font(C3_KR_Rg);
+    }
+    &--done {
+      color: $muted;
+    }
+  }
+  &__notification {
+    display: flex;
+    gap: 14px;
+    background: $surface;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 24px;
+    p {
+      @include font(C2_KR_Rg);
+      margin: 4px 0 0;
+    }
+  }
+  &__preview-note {
+    margin: 12px 0 0;
+    text-align: center;
+  }
+  &__section {
+    border-top: 1px solid $line;
+    padding: 72px 0;
+    h2 {
+      @include font(H3_KR_Sb);
+      margin-bottom: 32px;
+    }
+  }
+  &__examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  &__example {
+    border-left: 2px solid $brand;
+    padding: 0 24px;
+    h3 {
+      @include font(H5_KR_Sb);
+      margin: 8px 0 12px;
+    }
+    p {
+      max-width: 390px;
+      color: $muted;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 0;
+    }
+    li {
+      padding: 6px 0;
+    }
+  }
+  &__number {
+    color: $brand;
+    @include font(C1_KR_Rg);
+  }
+  &__note {
+    margin: 28px 0 0;
+  }
+  &__table-wrap {
+    overflow-x: auto;
+  }
+  &__table {
+    border-collapse: collapse;
+    min-width: 620px;
+    width: 100%;
+    text-align: left;
+    @include font(B3_KR_Rg);
+    caption {
+      text-align: left;
+      padding-bottom: 12px;
+      @include font(C1_KR_Rg);
+      color: $muted;
+    }
+    th,
+    td {
+      border-bottom: 1px solid $line;
+      padding: 18px 12px;
+    }
+    thead {
+      background: $surface;
+    }
+    tbody th {
+      font-weight: 600;
+    }
+  }
+  &__privacy {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    h3 {
+      @include font(T5_KR_Rg);
+    }
+    p {
+      color: $muted;
+      @include font(B3_KR_Rg);
+    }
+  }
+  &__closing {
+    padding: 50px 24px;
+    background: $surface;
+    border-radius: 16px;
+    text-align: center;
+    h2 {
+      @include font(H3_KR_Sb);
+    }
+  }
+  &__footer {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 40px 0;
+    @include font(C1_KR_Rg);
+    p {
+      flex: 1;
+      margin: 0;
+    }
+  }
 }
 
 @media (max-width: $ds-breakpoint-mo) {
   .home {
     padding: 0 20px;
-    &__header { align-items: flex-start; gap: 12px; }
-    &__nav { gap: 12px; @include font(C2_KR_Rg); flex-wrap: wrap; justify-content: flex-end; }
-    &__brand { @include font(H6_KR_Sb); white-space: nowrap; }
-    &__hero { grid-template-columns: 1fr; gap: 44px; padding: 56px 0; }
-    &__preview { max-width: 430px; width: calc(100% - 12px); margin: 0 auto; transform: none; }
-    &__examples, &__privacy { grid-template-columns: 1fr; gap: 32px; }
-    &__section { padding: 48px 0; }
-    &__footer { gap: 12px; p { flex-basis: 100%; } }
+    &__header {
+      align-items: flex-start;
+      gap: 12px;
+    }
+    &__nav {
+      gap: 12px;
+      @include font(C2_KR_Rg);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    &__brand {
+      @include font(H6_KR_Sb);
+      white-space: nowrap;
+    }
+    &__hero {
+      grid-template-columns: 1fr;
+      gap: 44px;
+      padding: 56px 0;
+    }
+    &__preview {
+      max-width: 430px;
+      width: calc(100% - 12px);
+      margin: 0 auto;
+      transform: none;
+    }
+    &__examples,
+    &__privacy {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    &__section {
+      padding: 48px 0;
+    }
+    &__footer {
+      gap: 12px;
+      p {
+        flex-basis: 100%;
+      }
+    }
   }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

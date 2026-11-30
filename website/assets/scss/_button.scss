@@ -4,23 +4,85 @@
 
 // AppButton의 BEM 클래스와 Figma 크기, 형태, 상태 규칙을 재사용합니다.
 .app-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  border: 1px solid transparent; cursor: pointer; text-decoration: none;
-  transition: background .2s, color .2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
   --button-color: #{map.get($ds-font-color, '02-black')};
-  &--tone-primary { --button-color: #{map.get($ds-brand, 'main')}; }
-  &--tone-secondary { --button-color: #{map.get($ds-brand, 'sub-1')}; }
-  &--variant-fill { background: var(--button-color); color: map.get($ds-font-color, '01-white'); &:hover { filter: brightness(.85); } }
-  &--variant-outline { border-color: var(--button-color); color: var(--button-color); background: transparent; }
-  &--variant-soft { color: var(--button-color); background: map.get($ds-bg-color, 'regular'); }
-  &--shape-round { border-radius: 6px; }
-  &--shape-pill { border-radius: 999px; }
-  &--shape-square { border-radius: 0; }
-  &--size-xl { min-width: 88px; min-height: 56px; padding: 16px; @include font(BUT1_Sb); }
-  &--size-lg { min-width: 80px; min-height: 48px; padding: 14px 16px; @include font(BUT2_Sb); }
-  &--size-md { min-width: 80px; min-height: 44px; padding: 12px 16px; @include font(BUT2_Sb); }
-  &--size-sm { min-width: 68px; min-height: 36px; padding: 9px 12px; @include font(BUT3_Rg); }
-  &--size-xs { min-width: 58px; min-height: 24px; padding: 3px 8px; @include font(BUT4_Rg); }
-  &--disabled { cursor: default; opacity: .5; }
-  &__icon { display: inline-flex; align-items: center; font-style: normal; }
+  &--tone-primary {
+    --button-color: #{map.get($ds-brand, 'main')};
+  }
+  &--tone-secondary {
+    --button-color: #{map.get($ds-brand, 'sub-1')};
+  }
+  &--variant-fill {
+    background: var(--button-color);
+    color: map.get($ds-font-color, '01-white');
+    &:hover {
+      filter: brightness(0.85);
+    }
+  }
+  &--variant-outline {
+    border-color: var(--button-color);
+    color: var(--button-color);
+    background: transparent;
+  }
+  &--variant-soft {
+    color: var(--button-color);
+    background: map.get($ds-bg-color, 'regular');
+  }
+  &--shape-round {
+    border-radius: 6px;
+  }
+  &--shape-pill {
+    border-radius: 999px;
+  }
+  &--shape-square {
+    border-radius: 0;
+  }
+  &--size-xl {
+    min-width: 88px;
+    min-height: 56px;
+    padding: 16px;
+    @include font(BUT1_Sb);
+  }
+  &--size-lg {
+    min-width: 80px;
+    min-height: 48px;
+    padding: 14px 16px;
+    @include font(BUT2_Sb);
+  }
+  &--size-md {
+    min-width: 80px;
+    min-height: 44px;
+    padding: 12px 16px;
+    @include font(BUT2_Sb);
+  }
+  &--size-sm {
+    min-width: 68px;
+    min-height: 36px;
+    padding: 9px 12px;
+    @include font(BUT3_Rg);
+  }
+  &--size-xs {
+    min-width: 58px;
+    min-height: 24px;
+    padding: 3px 8px;
+    @include font(BUT4_Rg);
+  }
+  &--disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    font-style: normal;
+  }
 }
