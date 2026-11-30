@@ -77,13 +77,12 @@ struct PackingView: View {
           ForEach(Array(entry.items.prefix(limit))) { item in row(item, compact: true) }
         }
       } else {
-        VStack(alignment: .leading, spacing: family == .systemLarge ? 10 : 5) {
+        VStack(alignment: .leading, spacing: family == .systemLarge ? 6 : 4) {
           HStack {
-            Text("PackPing ↗").font(.system(size: 15, weight: .heavy, design: .rounded))
+            Text("PackPing ↗").font(.system(size: family == .systemSmall ? 13 : 15, weight: .heavy, design: .rounded)).lineLimit(1)
             Spacer(minLength: 2)
-            if family != .systemSmall { Text("\(entry.items.count)개 남음").font(.caption).bold() }
+            Text("\(entry.items.count)개 남음").font(.caption2).bold().lineLimit(1).minimumScaleFactor(0.7)
           }
-          if family == .systemSmall { Text("\(entry.items.count)개 챙길 시간").font(.caption2) }
           if entry.items.isEmpty {
             Spacer(minLength: 0)
             Text(emptyTitle).font(.headline).lineLimit(3)
@@ -110,11 +109,11 @@ struct PackingView: View {
     Button(intent: CompletePackingItem(itemID: item.id)) {
       HStack(spacing: 6) {
         Image(systemName: "circle").font(compact ? .caption2 : .body)
-        Text(item.name).font(compact ? .caption2 : .system(size: family == .systemLarge ? 16 : 13, weight: .semibold)).lineLimit(1)
+        Text(item.name).font(compact ? .caption2 : .system(size: family == .systemLarge ? 14 : 13, weight: .semibold)).lineLimit(1)
         Spacer(minLength: 0)
         if !compact && family != .systemSmall { Text(item.place).font(.caption2).lineLimit(1).foregroundStyle(.secondary) }
       }
-      .padding(.vertical, compact ? 0 : 3)
+      .padding(.vertical, compact ? 0 : family == .systemSmall ? 1 : 3)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
