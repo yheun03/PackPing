@@ -42,9 +42,12 @@ void main() {
       const PackingItem(id: 'charger', name: '충전기', placeId: 'cafe'),
     ],
   );
-  testWidgets('고정 예시임을 안내하고 할 일을 빠르게 등록한다', (tester) async {
+  testWidgets('장식 문구 없이 물건 예시를 표시하고 할 일을 빠르게 등록한다', (tester) async {
     await screen(tester);
-    expect(find.text('고정 예시예요. 사용 기록으로 추천한 항목은 아니에요.'), findsOneWidget);
+    expect(find.text('고정 예시예요. 사용 기록으로 추천한 항목은 아니에요.'), findsNothing);
+    expect(find.text('OUT THE DOOR'), findsNothing);
+    expect(find.text('MY EVERYDAY CHECK'), findsNothing);
+    expect(find.text('사원증'), findsOneWidget);
     await tester.tap(find.text('할 일'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '창문 닫기');

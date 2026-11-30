@@ -826,52 +826,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: PackColors.yellow,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: PackColors.ink),
-              ),
-              child: const Text(
-                'OUT THE DOOR',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ),
-            const Spacer(),
-            Transform.rotate(
-              angle: -.09,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: PackColors.mint,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: PackColors.ink),
-                ),
-                child: const Text(
-                  '나가기 전 10초 ↗',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 22),
         Text(
           total == 0
-              ? '기억할 건,\n여기에 맡겨.'
+              ? '챙길 물건과 할 일'
               : left == 0
-              ? '준비 끝.\n가볍게 출발!'
-              : '$left개만 더,\n체크하면 출발!',
+              ? '모두 완료했어요'
+              : '$left개 남았어요',
           style: TextStyle(
             fontSize: MediaQuery.sizeOf(context).width < 380 ? 32 : 38,
             height: 1.12,
@@ -879,15 +839,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             letterSpacing: -2,
           ),
         ),
-        if (total == 0) ...[
-          const SizedBox(height: 14),
-          Text(
-            _filter == 'all'
-                ? '사원증도, 창문 닫기도. 떠오를 때 적어둬요.'
-                : '${selectedPlaceName()}에서 챙길 물건을 적어둬요.',
-            style: const TextStyle(fontSize: 14, color: Color(0xFF505050)),
-          ),
-        ],
         if (total > 0) ...[
           const SizedBox(height: 18),
           Row(
@@ -1101,68 +1052,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 10),
                   suggestionChips(),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _quickPlace == null
-                              ? '빠르게 적고, 장소는 나중에 골라도 돼요.'
-                              : '${selectedPlaceName()}에 바로 등록돼요.',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF505050),
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: busy ? null : () => itemDialog(),
-                        child: const Text('자세히 등록'),
-                      ),
-                    ],
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: busy ? null : () => itemDialog(),
+                      child: const Text('자세히 등록'),
+                    ),
                   ),
-                  const SizedBox(height: 14),
-                  const Row(
-                    children: [
-                      Text(
-                        'MY EVERYDAY CHECK',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1,
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(child: Divider(color: PackColors.ink)),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
                   if (data!.items.isEmpty && _filter == 'all')
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: PackColors.lavender,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: PackColors.ink, width: 1.5),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.north_east, size: 32),
-                          SizedBox(height: 14),
-                          Text(
-                            '물건도, 할 일도.\n여기에 적어볼까요?',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              height: 1.25,
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            '위의 예시를 누르면 바로 등록돼요.\n완료한 항목은 접어두고, 남은 것부터 보여드려요.',
-                          ),
-                        ],
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(child: Text('등록한 항목이 없어요.')),
                     )
                   else
                     ...visibleGroups(),
@@ -1239,15 +1140,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          suggestions.isEmpty ? '처음이라면 이런 것부터' : '자주 등록한 항목',
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF666963),
+        if (suggestions.isNotEmpty) ...[
+          const Tooltip(
+            message: '같은 이름과 종류로 3회 이상 등록한 항목',
+            child: Text(
+              '자주 등록한 항목',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
+          const SizedBox(height: 6),
+        ],
         Wrap(
           spacing: 6,
           runSpacing: 4,
@@ -1265,15 +1167,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               onPressed: busy || exists ? null : () => addName(name),
             );
           }).toList(),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Text(
-            suggestions.isEmpty
-                ? '고정 예시예요. 사용 기록으로 추천한 항목은 아니에요.'
-                : '이름과 종류가 같은 항목을 3회 이상 등록한 기록이에요.',
-            style: const TextStyle(fontSize: 11, color: Color(0xFF787A75)),
-          ),
         ),
       ],
     );
