@@ -359,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   title: const Text('폰을 켤 때마다 챙길 목록'),
                   subtitle: Text(
                     defaultTargetPlatform == TargetPlatform.iOS
-                        ? '홈 화면을 길게 눌러 PackPing 위젯을 추가해요. 큰 위젯은 최대 8개를 보여줘요. 잠금화면은 사용자화 > 위젯 추가에서 선택해요. 공간 때문에 최대 2개만 보여요.'
+                        ? '홈 화면을 길게 눌러 PackPing 위젯을 추가해요. 소형 2개, 중형 4개, 대형 6개를 장소와 함께 보여줘요. 잠금화면은 사용자화 > 위젯 추가에서 선택해요. 한 항목의 장소와 내용을 크게 보여줘요.'
                         : '홈 화면을 길게 눌러 위젯에서 PackPing을 추가해요. 목록을 스크롤하면 남은 물건을 전부 볼 수 있어요. 물건을 누르면 그 물건만 완료돼요.',
                   ),
                 ),

@@ -62,10 +62,10 @@ struct PackingView: View {
   private var lockScreen: Bool { family == .accessoryRectangular }
   private var limit: Int {
     switch family {
-    case .systemLarge: return 8
+    case .systemLarge: return 6
     case .systemMedium: return 4
-    case .accessoryRectangular: return 2
-    default: return 3
+    case .accessoryRectangular: return 1
+    default: return 2
     }
   }
   private var remaining: Int { max(0, entry.items.count - limit) }
@@ -145,7 +145,7 @@ struct PackPingWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: PackingProvider()) { PackingView(entry: $0) }
       .configurationDisplayName("PackPing 물건과 할 일")
-      .description("어디서 무엇을 챙기고 할지 확인해요. 누른 항목만 완료해요.")
+      .description("어디서 무엇을 챙기고 할지 확인해요. 소형 2개, 중형 4개, 대형 6개. 누른 항목만 완료해요.")
       .supportedFamilies([.accessoryRectangular, .systemSmall, .systemMedium, .systemLarge])
   }
 }

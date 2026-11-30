@@ -22,6 +22,10 @@ class PackWidget : AppWidgetProvider() {
             val remaining = PackStore.pending(state)
             for (widgetId in ids) {
                 val views = RemoteViews(c.packageName, R.layout.pack_widget)
+                val compact = manager.getAppWidgetOptions(widgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 240) < 220
+                views.setTextViewTextSize(R.id.widget_title, android.util.TypedValue.COMPLEX_UNIT_SP, if (compact) 14f else 18f)
+                views.setTextViewTextSize(R.id.remaining, android.util.TypedValue.COMPLEX_UNIT_SP, if (compact) 10f else 12f)
+                views.setViewVisibility(R.id.widget_hint, if (compact) android.view.View.GONE else android.view.View.VISIBLE)
                 views.setTextViewText(R.id.remaining, "${remaining.size}개 남음")
                 views.setTextViewText(R.id.empty, if (state.getJSONArray("items").length() == 0) "물건이나 할 일을 적어보세요." else "준비 끝. 가볍게 출발!")
                 val adapter = Intent(c, PackingListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
