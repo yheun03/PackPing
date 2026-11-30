@@ -588,16 +588,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ][(id?.hashCode ?? 0).abs() % 3];
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: PackColors.ink, width: 1.5),
-        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE5E5DF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x09000000),
+            offset: Offset(0, 5),
+            blurRadius: 18,
+          ),
+        ],
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         children: [
           Container(
-            color: swatch,
+            decoration: BoxDecoration(
+              color: swatch,
+              borderRadius: BorderRadius.circular(20),
+            ),
             padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
             child: Row(
               children: [
@@ -764,7 +774,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? '준비 끝.\n가볍게 출발!'
               : '$left개만 더,\n체크하면 출발!',
           style: TextStyle(
-            fontSize: total == 0 ? 42 : 36,
+            fontSize: MediaQuery.sizeOf(context).width < 380 ? 32 : 38,
             height: 1.12,
             fontWeight: FontWeight.w800,
             letterSpacing: -2,

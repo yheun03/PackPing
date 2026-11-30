@@ -42,7 +42,7 @@ class PackPingApp extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
       ),
@@ -50,9 +50,9 @@ class PackPingApp extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(80, 48),
           foregroundColor: PackColors.ink,
-          side: const BorderSide(color: PackColors.ink, width: 1.4),
+          side: const BorderSide(color: Color(0xFFDADDD5), width: 1),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
       ),
@@ -64,22 +64,22 @@ class PackPingApp extends StatelessWidget {
           vertical: 18,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: PackColors.ink, width: 1.4),
+          borderRadius: BorderRadius.circular(20),
+          borderSide: const BorderSide(color: Color(0xFFDADDD5), width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: PackColors.ink, width: 1.4),
+          borderRadius: BorderRadius.circular(20),
+          borderSide: const BorderSide(color: Color(0xFFDADDD5), width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           borderSide: const BorderSide(color: PackColors.purple, width: 2),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
         selectedColor: PackColors.yellow,
-        side: const BorderSide(color: PackColors.ink, width: 1),
+        side: const BorderSide(color: Color(0xFFDADDD5), width: 1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         labelStyle: const TextStyle(
           fontFamily: 'Pretendard',
@@ -91,7 +91,7 @@ class PackPingApp extends StatelessWidget {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: PackColors.ink,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
     ),
     home: const HomeScreen(),
