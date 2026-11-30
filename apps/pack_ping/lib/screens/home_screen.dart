@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/checklist.dart';
 import 'place_editor.dart';
 import '../storage/checklist_store.dart';
+import '../theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -56,8 +57,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> update(void Function(Checklist) change) async {
-    if (busy) return;
+  Future<bool> update(void Function(Checklist) change) async {
+    if (busy) return false;
     setState(() => busy = true);
     try {
       final next = await store.update(change);
@@ -67,11 +68,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           error = null;
         });
       }
+      return true;
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('저장 실패: $e')));
       }
+      return false;
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -80,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   String newId() => DateTime.now().microsecondsSinceEpoch.toString();
   Future<void> itemDialog([PackingItem? item]) async {
     final name = TextEditingController(text: item?.name);
-    var placeId = item?.placeId;
+    var placeId = item == null ? _quickPlace : item.placeId;
     final route = DialogRoute<PackingItem>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -154,7 +157,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       context,
     ).push<Place>(MaterialPageRoute(builder: (_) => PlaceEditor(place: place)));
     if (result != null) {
-      await update((s) => s.savePlace(result));
+      final saved = await update((s) => s.savePlace(result));
+      if (!saved || !mounted) return;
+      if (place == null) setState(() => _filter = result.id);
       if (result.enabled && place?.enabled != true && mounted) {
         await permissions();
       }
@@ -209,21 +214,232 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  String _filter = 'all';
+  final Set<String> _expanded = {};
+  String? get _quickPlace =>
+      _filter == 'all' || _filter == 'none' ? null : _filter;
+
+  Future<void> managePlaces() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * .75,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            children: [
+              Text('내가 오가는 곳', style: Theme.of(ctx).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              ...data!.places.map(
+                (p) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.place_outlined),
+                  title: Text(p.name),
+                  subtitle: Text(p.address ?? '위치는 나중에 골라도 돼요.'),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () => Navigator.pop(ctx, p.id),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(ctx, 'new'),
+                icon: const Icon(Icons.add),
+                label: const Text('새 장소 등록'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    Place? place;
+    for (final p in data!.places) {
+      if (p.id == choice) place = p;
+    }
+    await placeDialog(place);
+  }
+
+  Future<void> settings() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * .8,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            children: [
+              Text(
+                '가볍게 쓰는 PackPing',
+                style: Theme.of(ctx).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 20),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.lock_outline),
+                title: Text(isMobile ? '이 기기에만 저장해요' : '이 브라우저에만 저장해요'),
+                subtitle: const Text(
+                  '로그인 없이 사용해요. 다른 기기와 자동으로 동기화하지 않아요. 날짜가 바뀌어도 체크 상태는 그대로예요.',
+                ),
+              ),
+              if (isMobile) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.notifications_none),
+                  title: const Text('장소 이탈 알림'),
+                  subtitle: Text(permission),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () => Navigator.pop(ctx, 'permissions'),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.widgets_outlined),
+                  title: const Text('폰을 켤 때마다 챙길 목록'),
+                  subtitle: Text(
+                    defaultTargetPlatform == TargetPlatform.iOS
+                        ? '홈 화면을 길게 눌러 PackPing 위젯을 추가해요. 큰 위젯은 최대 8개를 보여줘요. 잠금화면은 사용자화 > 위젯 추가에서 선택해요. 공간 때문에 최대 2개만 보여요.'
+                        : '홈 화면을 길게 눌러 위젯에서 PackPing을 추가해요. 목록을 스크롤하면 남은 물건을 전부 볼 수 있어요. 물건을 누르면 그 물건만 완료돼요.',
+                  ),
+                ),
+              ],
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.travel_explore),
+                title: Text('위치를 찾을 때만 검색해요'),
+                subtitle: Text(
+                  '현재 위치는 버튼을 누를 때 한 번만 확인해요. 주소 검색은 모바일의 Apple 또는 Google 서비스, 웹의 Photon 서비스로 검색어를 보내요.',
+                ),
+              ),
+              const Divider(height: 32),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, 'delete'),
+                child: const Text('모든 데이터 삭제'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'permissions') await permissions();
+    if (choice == 'delete' &&
+        await confirm('모든 데이터 삭제', '준비물과 장소를 모두 삭제해요. 복구할 수 없어요.')) {
+      await update((s) {
+        s.items.clear();
+        s.places.clear();
+      });
+      if (mounted) setState(() => _filter = 'all');
+    }
+  }
+
+  Future<void> toggleItem(PackingItem item, bool done) async {
+    if (!await update((s) => s.complete(item.id, done)) || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          done ? '${item.name}, 챙겼다!' : '${item.name}, 다시 챙길 목록에 넣었어요.',
+        ),
+        action: done
+            ? SnackBarAction(
+                label: '되돌리기',
+                onPressed: () => update((s) => s.complete(item.id, false)),
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget itemRow(PackingItem item) => Row(
+    key: ValueKey(item.id),
+    children: [
+      Expanded(
+        child: CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          dense: true,
+          checkboxShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(7),
+          ),
+          activeColor: PackColors.purple,
+          title: Text(
+            item.name,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: item.done ? FontWeight.w400 : FontWeight.w600,
+              color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
+              decoration: item.done ? TextDecoration.lineThrough : null,
+            ),
+          ),
+          value: item.done,
+          onChanged: busy ? null : (v) => toggleItem(item, v!),
+        ),
+      ),
+      PopupMenuButton<String>(
+        tooltip: '${item.name} 관리',
+        onSelected: (v) async {
+          if (v == 'edit') {
+            await itemDialog(item);
+          } else if (await confirm('물건 삭제', '${item.name}을 삭제할까요?')) {
+            await update((s) => s.items.removeWhere((i) => i.id == item.id));
+          }
+        },
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'edit', child: Text('이름과 장소 수정')),
+          PopupMenuItem(value: 'delete', child: Text('삭제')),
+        ],
+      ),
+    ],
+  );
+
   Widget group(String? id, String name, {Place? place}) {
     final items = data!.items.where((i) => i.placeId == id).toList();
-    final pending = items.where((i) => !i.done).length;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Row(
+    final pending = items.where((i) => !i.done).toList();
+    final done = items.where((i) => i.done).toList();
+    final expanded = _expanded.contains(id ?? 'none');
+    final swatch = [
+      PackColors.mint,
+      PackColors.yellow,
+      PackColors.lavender,
+    ][(id?.hashCode ?? 0).abs() % 3];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: PackColors.ink, width: 1.5),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        children: [
+          Container(
+            color: swatch,
+            padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+            child: Row(
               children: [
+                Icon(
+                  place == null
+                      ? Icons.backpack_outlined
+                      : Icons.near_me_outlined,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '$name  $pending개 남음',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    '$name  ${pending.length}개 남음',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.4,
+                    ),
                   ),
                 ),
                 if (place != null)
@@ -234,92 +450,223 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         await placeDialog(place);
                       } else if (await confirm(
                         '장소 삭제',
-                        '물건은 삭제하지 않고 장소 없음으로 옮겨요.',
+                        '물건은 남겨두고 장소 없음으로 옮겨요.',
                       )) {
                         await update((s) => s.deletePlace(place.id));
+                        if (mounted && _filter == place.id) {
+                          setState(() => _filter = 'all');
+                        }
                       }
                     },
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: 'edit', child: Text('수정')),
                       PopupMenuItem(value: 'delete', child: Text('삭제')),
                     ],
-                  ),
+                  )
+                else
+                  const SizedBox(width: 20),
               ],
             ),
-            if (place?.enabled == true)
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('이탈 알림 등록 요청됨, 권한 상태를 확인하세요.'),
-              ),
-            if (items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('등록한 물건이 없어요.'),
-              ),
-            ...items.map(
-              (item) => Row(
+          ),
+          if (place?.address != null || place?.enabled == true)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Row(
                 children: [
+                  const Icon(Icons.place_outlined, size: 14),
+                  const SizedBox(width: 4),
                   Expanded(
-                    child: CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(
-                        item.name,
-                        style: TextStyle(
-                          decoration: item.done
-                              ? TextDecoration.lineThrough
-                              : null,
-                        ),
+                    child: Text(
+                      place!.address ?? '선택한 위치',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF505050),
                       ),
-                      value: item.done,
-                      onChanged: busy
-                          ? null
-                          : (v) => update((s) => s.complete(item.id, v!)),
                     ),
                   ),
-                  PopupMenuButton<String>(
-                    tooltip: '${item.name} 관리',
-                    onSelected: (v) async {
-                      if (v == 'edit') {
-                        await itemDialog(item);
-                      } else if (await confirm(
-                        '물건 삭제',
-                        '${item.name}을 삭제할까요?',
-                      )) {
-                        await update(
-                          (s) => s.items.removeWhere((i) => i.id == item.id),
-                        );
-                      }
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'edit', child: Text('이름과 장소 수정')),
-                      PopupMenuItem(value: 'delete', child: Text('삭제')),
-                    ],
-                  ),
+                  if (place.enabled)
+                    const Tooltip(
+                      message: '이탈 알림은 설정에서 권한 상태를 확인해주세요.',
+                      child: Icon(Icons.notifications_none, size: 18),
+                    ),
                 ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                children: [
+                  ...pending.map(itemRow),
+                  if (items.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Text('여기서 챙길 물건을 위에 적어보세요.'),
+                    ),
+                  if (done.isNotEmpty) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() {
+                          final key = id ?? 'none';
+                          expanded ? _expanded.remove(key) : _expanded.add(key);
+                        }),
+                        icon: Icon(
+                          expanded ? Icons.expand_less : Icons.expand_more,
+                        ),
+                        label: Text(
+                          '챙긴 물건 ${done.length}개 ${expanded ? '접기' : '보기'}',
+                        ),
+                      ),
+                    ),
+                    if (expanded) ...done.map(itemRow),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget hero() {
+    final scoped = _filter == 'all'
+        ? data!.items
+        : data!.items.where((i) => i.placeId == _quickPlace).toList();
+    final total = scoped.length;
+    final left = scoped.where((i) => !i.done).length;
+    final done = total - left;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: PackColors.yellow,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: PackColors.ink),
+              ),
+              child: const Text(
+                'OUT THE DOOR',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+            const Spacer(),
+            Transform.rotate(
+              angle: -.09,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: PackColors.mint,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: PackColors.ink),
+                ),
+                child: const Text(
+                  '나가기 전 10초 ↗',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 22),
+        Text(
+          total == 0
+              ? '기억할 건,\n여기에 맡겨.'
+              : left == 0
+              ? '다 챙겼다.\n가볍게 출발!'
+              : '$left개만 더,\n챙기면 출발!',
+          style: TextStyle(
+            fontSize: total == 0 ? 42 : 36,
+            height: 1.12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -2,
+          ),
+        ),
+        if (total == 0) ...[
+          const SizedBox(height: 14),
+          Text(
+            _filter == 'all'
+                ? '사원증부터 에어팟까지. 떠오를 때 적어둬요.'
+                : '${selectedPlaceName()}에서 챙길 물건을 적어둬요.',
+            style: const TextStyle(fontSize: 14, color: Color(0xFF505050)),
+          ),
+        ],
+        if (total > 0) ...[
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: done / total,
+                    minHeight: 9,
+                    backgroundColor: const Color(0xFFE6E2D8),
+                    color: PackColors.purple,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                '$done / $total 챙김',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('PackPing'),
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: PackColors.purple,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.check, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 8),
+          const Text('PackPing'),
+        ],
+      ),
       actions: [
         IconButton(
-          onPressed: load,
+          onPressed: busy ? null : load,
           tooltip: '새로고침',
           icon: const Icon(Icons.refresh),
+        ),
+        IconButton(
+          onPressed: data == null ? null : settings,
+          tooltip: '설정과 위젯 안내',
+          icon: const Icon(Icons.tune),
         ),
       ],
     ),
     body: Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
+        constraints: const BoxConstraints(maxWidth: 700),
         child: data == null
             ? Center(
                 child: error == null
@@ -336,92 +683,227 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
               )
             : ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 48),
                 children: [
-                  Text(
-                    '나가기 전에, 챙겼어요?',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  hero(),
+                  const SizedBox(height: 26),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '어디서 챙길까요?',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: busy ? null : managePlaces,
+                        child: const Text('장소 관리'),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    isMobile
-                        ? '이 기기에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.'
-                        : '이 브라우저에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.',
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        filterChip('all', '전체'),
+                        filterChip('none', '장소 없음'),
+                        ...data!.places.map((p) => filterChip(p.id, p.name)),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: ActionChip(
+                            avatar: const Icon(Icons.add, size: 16),
+                            label: const Text('장소 등록'),
+                            onPressed: busy ? null : () => placeDialog(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Text('날짜가 바뀌어도 체크 상태는 유지돼요.'),
                   const SizedBox(height: 20),
                   TextField(
                     controller: quickName,
                     maxLength: 80,
                     enabled: !busy,
+                    textInputAction: TextInputAction.done,
                     onSubmitted: (_) => quickAdd(),
                     decoration: InputDecoration(
                       labelText: '챙길 물건 빠르게 등록',
-                      hintText: '예: 사원증',
-                      suffixIcon: IconButton(
-                        tooltip: '물건 추가',
-                        onPressed: busy ? null : quickAdd,
-                        icon: const Icon(Icons.add),
+                      hintText: _quickPlace == null
+                          ? '예: 사원증, 에어팟, 충전기'
+                          : '${selectedPlaceName()}에서 챙길 물건',
+                      counterText: '',
+                      suffixIcon: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: IconButton.filled(
+                          style: IconButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            backgroundColor: PackColors.purple,
+                          ),
+                          tooltip: '물건 추가',
+                          onPressed: busy ? null : quickAdd,
+                          icon: const Icon(Icons.add),
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(height: 10),
                   Wrap(
-                    spacing: 8,
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: ['사원증', '충전기', '에어팟', '지갑'].map((name) {
+                      final exists = data!.items.any(
+                        (i) =>
+                            i.name == name &&
+                            i.placeId == _quickPlace &&
+                            !i.done,
+                      );
+                      return ActionChip(
+                        avatar: Icon(
+                          exists ? Icons.check : Icons.add,
+                          size: 14,
+                        ),
+                        label: Text(name),
+                        onPressed: busy || exists ? null : () => addName(name),
+                      );
+                    }).toList(),
+                  ),
+                  Row(
                     children: [
-                      OutlinedButton(
-                        onPressed: busy ? null : () => itemDialog(),
-                        child: const Text('장소를 골라 물건 등록'),
+                      Expanded(
+                        child: Text(
+                          _quickPlace == null
+                              ? '빠르게 적고, 장소는 나중에 골라도 돼요.'
+                              : '${selectedPlaceName()}에 바로 등록돼요.',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF505050),
+                          ),
+                        ),
                       ),
-                      OutlinedButton(
-                        onPressed: busy ? null : () => placeDialog(),
-                        child: const Text('장소 등록'),
+                      TextButton(
+                        onPressed: busy ? null : () => itemDialog(),
+                        child: const Text('자세히 등록'),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  group(null, '장소 없음'),
-                  ...data!.places.map((p) => group(p.id, p.name, place: p)),
-                  if (isMobile) ...[
-                    const Divider(),
-                    Text(permission),
-                    TextButton(
-                      onPressed: permissions,
-                      child: const Text('위치와 알림 권한 설정'),
+                  const SizedBox(height: 14),
+                  const Row(
+                    children: [
+                      Text(
+                        'MY PACKING LIST',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(child: Divider(color: PackColors.ink)),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  if (data!.items.isEmpty && _filter == 'all')
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: PackColors.lavender,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: PackColors.ink, width: 1.5),
+                      ),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.north_east, size: 32),
+                          SizedBox(height: 14),
+                          Text(
+                            '첫 번째 물건,\n가볍게 적어볼까요?',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              height: 1.25,
+                            ),
+                          ),
+                          SizedBox(height: 10),
+                          Text(
+                            '위의 추천 물건을 누르면 바로 등록돼요.\n완료한 물건은 접어두고, 남은 것부터 보여드려요.',
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    ...visibleGroups(),
+                  const SizedBox(height: 12),
+                  Text(
+                    isMobile
+                        ? '이 기기에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.'
+                        : '이 브라우저에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF505050),
                     ),
-                    Text(
-                      defaultTargetPlatform == TargetPlatform.iOS
-                          ? '잠금화면을 길게 눌러 사용자화 > 잠금화면 > 위젯 추가에서 PackPing을 선택하세요. 챙겼어요 버튼은 iOS 17 이상에서 사용할 수 있어요.'
-                          : '홈 화면을 길게 누르고 위젯에서 PackPing을 추가하세요. 알림과 잠금화면 내용은 기기 권한 및 설정에 따라 달라요.',
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  TextButton(
-                    onPressed: busy
-                        ? null
-                        : () async {
-                            if (await confirm(
-                              '모든 데이터 삭제',
-                              '준비물과 장소를 모두 삭제하고 위치 감시를 해제해요. 복구할 수 없어요.',
-                            )) {
-                              await update((s) {
-                                s.items.clear();
-                                s.places.clear();
-                              });
-                            }
-                          },
-                    child: const Text('모든 데이터 삭제'),
                   ),
                 ],
               ),
       ),
     ),
   );
+
+  String selectedPlaceName() =>
+      data!.places.where((p) => p.id == _quickPlace).firstOrNull?.name ??
+      '장소 없음';
+  Widget filterChip(String value, String label) => Padding(
+    padding: const EdgeInsets.only(right: 6),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: _filter == value,
+      onSelected: busy ? null : (_) => setState(() => _filter = value),
+    ),
+  );
+  List<Widget> visibleGroups() {
+    if (_filter == 'none') return [group(null, '장소 없음')];
+    if (_filter != 'all') {
+      final p = data!.places.where((p) => p.id == _filter).firstOrNull;
+      return p == null ? [] : [group(p.id, p.name, place: p)];
+    }
+    final places = data!.places
+        .where((p) => data!.items.any((i) => i.placeId == p.id))
+        .toList();
+    places.sort(
+      (a, b) =>
+          data!.pending(b.id).length.compareTo(data!.pending(a.id).length),
+    );
+    return [
+      if (data!.items.any((i) => i.placeId == null)) group(null, '장소 없음'),
+      ...places.map((p) => group(p.id, p.name, place: p)),
+    ];
+  }
+
   Future<void> quickAdd() async {
     final name = quickName.text.trim();
     if (name.isEmpty || busy) return;
+    if (await addName(name)) quickName.clear();
+  }
+
+  Future<bool> addName(String name) async {
     final id = newId();
-    await update((s) => s.saveItem(PackingItem(id: id, name: name)));
-    // Keep the input on failure so the user can retry.
-    if (data?.items.any((i) => i.id == id) == true) quickName.clear();
+    final place = _quickPlace;
+    final saved = await update((s) {
+      final existing = s.items
+          .where(
+            (i) =>
+                i.placeId == place &&
+                i.name.trim().toLowerCase() == name.toLowerCase(),
+          )
+          .firstOrNull;
+      if (existing != null) {
+        s.complete(existing.id, false);
+      } else {
+        s.saveItem(PackingItem(id: id, name: name, placeId: place));
+      }
+    });
+    return saved;
   }
 }
