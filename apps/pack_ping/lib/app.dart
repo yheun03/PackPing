@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
 
@@ -7,9 +7,9 @@ class PackPingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       title: 'PackPing',
-      home: const HomeScreen(),
+      home: HomeScreen(),
     );
   }
 }

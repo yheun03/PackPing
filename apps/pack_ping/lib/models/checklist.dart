@@ -1,0 +1,106 @@
+class Place {
+  const Place(
+      {required this.id,
+      required this.name,
+      this.lat,
+      this.lng,
+      this.radius = 150,
+      this.enabled = false});
+  final String id, name;
+  final double? lat, lng;
+  final double radius;
+  final bool enabled;
+  factory Place.fromJson(Map<String, dynamic> j) => Place(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      lat: (j['lat'] as num?)?.toDouble(),
+      lng: (j['lng'] as num?)?.toDouble(),
+      radius: (j['radius'] as num?)?.toDouble() ?? 150,
+      enabled: j['enabled'] == true);
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'lat': lat,
+        'lng': lng,
+        'radius': radius,
+        'enabled': enabled
+      };
+}
+
+class PackingItem {
+  const PackingItem(
+      {required this.id, required this.name, this.placeId, this.done = false});
+  final String id, name;
+  final String? placeId;
+  final bool done;
+  factory PackingItem.fromJson(Map<String, dynamic> j) => PackingItem(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      placeId: j['placeId'] as String?,
+      done: j['done'] == true);
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'name': name, 'placeId': placeId, 'done': done};
+}
+
+class Checklist {
+  Checklist({this.revision = 0, List<Place>? places, List<PackingItem>? items})
+      : places = places ?? [],
+        items = items ?? [];
+  int revision;
+  final List<Place> places;
+  final List<PackingItem> items;
+  factory Checklist.fromJson(Map<String, dynamic> j) {
+    if (j['schema'] != 1) throw const FormatException('지원하지 않는 저장 형식입니다.');
+    return Checklist(
+        revision: j['revision'] as int,
+        places: (j['places'] as List).map((v) => Place.fromJson(v)).toList(),
+        items:
+            (j['items'] as List).map((v) => PackingItem.fromJson(v)).toList());
+  }
+  Map<String, dynamic> toJson() => {
+        'schema': 1,
+        'revision': revision,
+        'places': places.map((v) => v.toJson()).toList(),
+        'items': items.map((v) => v.toJson()).toList()
+      };
+  List<PackingItem> pending(String? placeId) =>
+      items.where((i) => i.placeId == placeId && !i.done).toList();
+  void saveItem(PackingItem item) {
+    if (item.name.trim().isEmpty) throw ArgumentError('물건 이름을 입력하세요.');
+    final index = items.indexWhere((i) => i.id == item.id);
+    if (index < 0) {
+      items.add(item);
+    } else {
+      items[index] = item;
+    }
+  }
+
+  void complete(String id, bool done) {
+    final index = items.indexWhere((i) => i.id == id);
+    if (index < 0) return;
+    final i = items[index];
+    items[index] =
+        PackingItem(id: i.id, name: i.name, placeId: i.placeId, done: done);
+  }
+
+  void savePlace(Place place) {
+    if (place.name.trim().isEmpty) throw ArgumentError('장소 이름을 입력하세요.');
+    final index = places.indexWhere((p) => p.id == place.id);
+    if (index < 0 && places.length >= 20) throw StateError('장소는 최대 20개입니다.');
+    if (index < 0) {
+      places.add(place);
+    } else {
+      places[index] = place;
+    }
+  }
+
+  void deletePlace(String id) {
+    places.removeWhere((p) => p.id == id);
+    for (var n = 0; n < items.length; n++) {
+      final i = items[n];
+      if (i.placeId == id) {
+        items[n] = PackingItem(id: i.id, name: i.name, done: i.done);
+      }
+    }
+  }
+}
