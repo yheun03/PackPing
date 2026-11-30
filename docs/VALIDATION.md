@@ -11,7 +11,7 @@
 - Android SDK: `/tmp/packping-android-sdk`, Java 17
 - Android 에뮬레이터: API 35, Google APIs, arm64
 - Node.js 24.19.0, npm 11.17.0, Nuxt 3.21.11, Vue 3.5.46
-- 전체 Xcode와 iOS 시뮬레이터 없음
+- 초기 검증 당시 전체 Xcode와 iOS 시뮬레이터 없음. 이후 설치와 실행 결과는 마지막 추가 확인 기록 참고
 - 시스템 PATH나 기존 프로젝트의 소스는 변경하지 않음
 
 ## 통과한 검사
@@ -85,4 +85,14 @@
 - 첫 실제 빌드에서 위젯 PRODUCT_NAME 누락으로 확장 출력 경로가 비는 문제가 발견되어 모든 위젯 구성에 `$(TARGET_NAME)`을 지정했습니다.
 - 재시도 시 위젯 출력 충돌은 사라졌으나 `objective_c` 네이티브 빌드 훅이 iOS SDK 경로를 찾지 못해 중단됐습니다. 기본 개발 도구는 아직 `/Library/Developer/CommandLineTools`입니다.
 - 빌드 명령의 `DEVELOPER_DIR` 지정만으로는 격리된 네이티브 빌드 훅에 설정이 전달되지 않았습니다. 관리자 인증이 필요한 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`를 사용자에게 안내했습니다.
-- iOS 앱 실행 성공을 확인한 상태는 아닙니다. 설정 완료 후 빌드를 다시 진행해야 합니다.
+- 이 단계까지는 iOS 실행에 도달하지 못했습니다. 아래 Xcode 선택 완료 후 결과로 갱신했습니다.
+
+## Xcode 선택 완료 후 iOS 실행 성공
+
+- 사용자가 활성 개발 도구를 `/Applications/Xcode.app/Contents/Developer`로 변경한 것을 확인했습니다.
+- `flutter build ios --simulator`: 성공, `build/ios/iphonesimulator/Runner.app` 생성. 위젯 확장 `PlugIns/PackPingWidget.appex` 포함 확인.
+- iPhone 18 Pro, iOS 27.2 시뮬레이터에 앱 설치 성공.
+- `flutter run -d 07719C90-C007-4F67-B158-FF9063411A19`: Flutter 디버그 서비스 연결과 앱 실행 성공.
+- Xcode > Open Developer Tool > Device Hub 화면에서 PackPing 제목, 빠른 등록 입력창, 장소 없음 목록, 권한 상태 및 위젯 안내 표시를 직접 확인했습니다.
+- 첫 `simctl launch`만으로 실행했을 때 빈 화면에 머물렀고, Flutter 디버거를 함께 연결한 후 정상 화면을 확인했습니다. 개발용 실행은 `flutter run`을 사용합니다.
+- iOS에서 실제 물건 등록과 복원, 위젯 버튼의 App Intent, 백그라운드 지오펜싱과 실기기 서명까지 검증한 것은 아닙니다. 시뮬레이터 화면은 영역 감시 미지원 상태로 표시됐습니다.
