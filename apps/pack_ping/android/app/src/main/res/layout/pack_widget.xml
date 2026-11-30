@@ -1,6 +1,18 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="#F1F1F5">
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PackPing" android:textColor="#6100FF" android:textStyle="bold" />
-  <TextView android:id="@+id/item_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="18sp" android:textColor="#111111" android:maxLines="1" android:ellipsize="end" />
-  <TextView android:id="@+id/remaining" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#505050" />
-  <Button android:id="@+id/complete" android:layout_width="match_parent" android:layout_height="48dp" android:text="챙겼어요" android:textColor="#FFFFFF" android:backgroundTint="#6100FF" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/widget_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="PackPing ↗" android:textSize="18sp" android:textColor="#20221F" android:textStyle="bold" />
+        <TextView android:id="@+id/remaining" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="챙길 목록" android:textColor="#6100FF" android:textStyle="bold" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="8dp"
+        android:text="물건을 누르면 챙겼어요. 아래로 쭉 내려보세요." android:textSize="11sp" android:textColor="#505050" />
+    <ListView android:id="@+id/items" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="4dp" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:gravity="center" android:textSize="16sp" android:textColor="#20221F" />
+    <TextView android:id="@+id/open_app" android:layout_width="match_parent" android:layout_height="40dp"
+        android:gravity="center_vertical" android:text="전체 목록 열기 ↗" android:textColor="#6100FF" android:textStyle="bold" />
 </LinearLayout>
