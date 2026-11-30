@@ -1,0 +1,46 @@
+package com.packping.pack_ping
+
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PackStoreTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val fixture = """{"schema":1,"revision":1,"places":[{"id":"home","name":"집","enabled":true},{"id":"cafe","name":"카페","enabled":true}],"items":[{"id":"laptop","name":"노트북","placeId":"home","done":false},{"id":"badge","name":"사원증","placeId":"home","done":false},{"id":"charger","name":"충전기","placeId":"cafe","done":false}]}"""
+    @Before fun seed() {
+        context.getSharedPreferences("pack_ping", 0).edit().clear().commit()
+        assertTrue(PackStore.save(context, 0, fixture))
+    }
+    @After fun clean() { context.getSharedPreferences("pack_ping", 0).edit().clear().commit() }
+    @Test fun widgetCompletionLeavesOnlyBadgeForHomeExit() {
+        CompleteReceiver().onReceive(context, android.content.Intent().putExtra("itemId", "laptop"))
+        val remaining = PackStore.exit(context, "home")
+        assertEquals(listOf("사원증"), remaining.map { it.getString("name") })
+    }
+    @Test fun completedHomeNeverIncludesCafe() {
+        PackStore.complete(context, "laptop"); PackStore.complete(context, "badge")
+        assertTrue(PackStore.exit(context, "home").isEmpty())
+        assertEquals(1, PackStore.exit(context, "cafe").size)
+    }
+    @Test fun duplicateExitIsSilentUntilEnter() {
+        assertEquals(2, PackStore.exit(context, "home").size)
+        assertTrue(PackStore.exit(context, "home").isEmpty())
+        PackStore.enter(context, "home")
+        assertEquals(2, PackStore.exit(context, "home").size)
+    }
+    @Test fun staleAppSaveCannotOverwriteWidgetCompletion() {
+        PackStore.complete(context, "laptop")
+        assertFalse(PackStore.save(context, 1, fixture.replace("\"revision\":1", "\"revision\":2")))
+        assertTrue(PackStore.read(context).getJSONArray("items").getJSONObject(0).getBoolean("done"))
+    }
+    @Test fun checklistDoesNotRequireLocationPermission() {
+        assertNotEquals(android.content.pm.PackageManager.PERMISSION_GRANTED,
+            context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION))
+        assertEquals(3, PackStore.pending(PackStore.read(context)).size)
+        PackStore.complete(context, "badge")
+        assertEquals(2, PackStore.pending(PackStore.read(context)).size)
+    }
+}

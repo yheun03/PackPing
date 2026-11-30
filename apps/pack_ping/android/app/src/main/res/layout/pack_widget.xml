@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="#F1F1F5">
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PackPing" android:textColor="#6100FF" android:textStyle="bold" />
+  <TextView android:id="@+id/item_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="18sp" android:textColor="#111111" android:maxLines="1" android:ellipsize="end" />
+  <TextView android:id="@+id/remaining" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#505050" />
+  <Button android:id="@+id/complete" android:layout_width="match_parent" android:layout_height="48dp" android:text="챙겼어요" android:textColor="#FFFFFF" android:backgroundTint="#6100FF" />
+</LinearLayout>
