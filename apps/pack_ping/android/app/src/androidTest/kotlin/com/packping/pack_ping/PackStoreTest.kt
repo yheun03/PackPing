@@ -43,4 +43,21 @@ class PackStoreTest {
         PackStore.complete(context, "badge")
         assertEquals(2, PackStore.pending(PackStore.read(context)).size)
     }
+    @Test fun widgetCollectionIncludesEveryPendingItemAndRefreshesById() {
+        val state = PackStore.read(context)
+        for (n in 0 until 10) state.getJSONArray("items").put(org.json.JSONObject()
+            .put("id", (1000 + n).toString()).put("name", "Item $n").put("done", false))
+        state.put("revision", 2)
+        assertTrue(PackStore.save(context, 1, state.toString()))
+        val factory = PackingListFactory(context)
+        factory.onCreate()
+        assertEquals(13, factory.getCount())
+        assertEquals(1009L, factory.getItemId(12))
+        assertNotNull(factory.getViewAt(12))
+        CompleteReceiver().onReceive(context, android.content.Intent().putExtra("itemId", "1009"))
+        factory.onDataSetChanged()
+        assertEquals(12, factory.getCount())
+        assertEquals(1008L, factory.getItemId(11))
+    }
+
 }
