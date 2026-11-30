@@ -6,11 +6,13 @@ class Place {
     this.lng,
     this.radius = 150,
     this.enabled = false,
+    this.address,
   });
   final String id, name;
   final double? lat, lng;
   final double radius;
   final bool enabled;
+  final String? address;
   factory Place.fromJson(Map<String, dynamic> j) => Place(
     id: j['id'] as String,
     name: j['name'] as String,
@@ -18,6 +20,7 @@ class Place {
     lng: (j['lng'] as num?)?.toDouble(),
     radius: (j['radius'] as num?)?.toDouble() ?? 150,
     enabled: j['enabled'] == true,
+    address: j['address'] as String?,
   );
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -26,6 +29,7 @@ class Place {
     'lng': lng,
     'radius': radius,
     'enabled': enabled,
+    'address': address,
   };
 }
 

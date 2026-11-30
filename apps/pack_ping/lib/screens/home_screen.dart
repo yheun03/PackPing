@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/checklist.dart';
+import 'place_editor.dart';
 import '../storage/checklist_store.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -149,124 +150,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ).showSnackBar(const SnackBar(content: Text('장소는 최대 20개까지 등록할 수 있어요.')));
       return;
     }
-    final form = GlobalKey<FormState>();
-    final name = TextEditingController(text: place?.name);
-    final lat = TextEditingController(text: place?.lat?.toString());
-    final lng = TextEditingController(text: place?.lng?.toString());
-    final radius = TextEditingController(
-      text: (place?.radius ?? 150).round().toString(),
-    );
-    var enabled = place?.enabled ?? false;
-    final route = DialogRoute<Place>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialog) => AlertDialog(
-          title: Text(place == null ? '장소 등록' : '장소 수정'),
-          content: SizedBox(
-            width: 360,
-            child: SingleChildScrollView(
-              child: Form(
-                key: form,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextFormField(
-                      controller: name,
-                      maxLength: 40,
-                      decoration: const InputDecoration(labelText: '장소 이름'),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? '이름을 입력하세요.' : null,
-                    ),
-                    if (isMobile) ...[
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('장소 이탈 알림'),
-                        subtitle: const Text('좌표를 저장하고 위치 권한을 설정해야 해요.'),
-                        value: enabled,
-                        onChanged: (v) => setDialog(() => enabled = v),
-                      ),
-                      TextFormField(
-                        controller: lat,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: true,
-                        ),
-                        decoration: const InputDecoration(
-                          labelText: '위도 (-90 ~ 90)',
-                        ),
-                        validator: (v) => coordinateError(v, -90, 90, enabled),
-                      ),
-                      TextFormField(
-                        controller: lng,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: true,
-                        ),
-                        decoration: const InputDecoration(
-                          labelText: '경도 (-180 ~ 180)',
-                        ),
-                        validator: (v) =>
-                            coordinateError(v, -180, 180, enabled),
-                      ),
-                      TextFormField(
-                        controller: radius,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: '감지 반경 (100 ~ 1000m)',
-                        ),
-                        validator: (v) => coordinateError(v, 100, 1000, true),
-                      ),
-                      const Text(
-                        '지도 앱에서 확인한 좌표를 입력하세요. 경계 감지는 기기 상태에 따라 늦어질 수 있어요.',
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('취소'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (!form.currentState!.validate()) return;
-                Navigator.pop(
-                  ctx,
-                  Place(
-                    id: place?.id ?? newId(),
-                    name: name.text.trim(),
-                    lat: double.tryParse(lat.text),
-                    lng: double.tryParse(lng.text),
-                    radius: double.tryParse(radius.text) ?? 150,
-                    enabled: isMobile && enabled,
-                  ),
-                );
-              },
-              child: const Text('저장'),
-            ),
-          ],
-        ),
-      ),
-    );
-    final result = await Navigator.of(context).push(route);
-    await route.completed;
-    name.dispose();
-    lat.dispose();
-    lng.dispose();
-    radius.dispose();
-    if (!mounted) return;
-    if (result != null) await update((s) => s.savePlace(result));
-  }
-
-  String? coordinateError(String? v, double min, double max, bool required) {
-    if (!required && (v == null || v.isEmpty)) return null;
-    final n = double.tryParse(v ?? '');
-    return n == null || !n.isFinite || n < min || n > max
-        ? '$min ~ $max 범위의 숫자를 입력하세요.'
-        : null;
+    final result = await Navigator.of(
+      context,
+    ).push<Place>(MaterialPageRoute(builder: (_) => PlaceEditor(place: place)));
+    if (result != null) {
+      await update((s) => s.savePlace(result));
+      if (result.enabled && place?.enabled != true && mounted) {
+        await permissions();
+      }
+    }
   }
 
   Future<bool> confirm(String title, String description) async =>

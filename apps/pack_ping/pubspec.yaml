@@ -10,6 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  geocoding: ^5.0.1
+  geolocator: ^14.1.2
+  http: ^1.6.0
   material_ui: ^1.11.1
   shared_preferences: ^2.3.3
 
