@@ -7,6 +7,7 @@ struct PackingPreview: Identifiable {
   let id: String
   let name: String
   let place: String
+  var action: Bool = false
 }
 struct PackingEntry: TimelineEntry {
   let date: Date
@@ -32,7 +33,7 @@ struct PackingProvider: TimelineProvider {
       let items = PackStore.pending(state).compactMap { item -> PackingPreview? in
         guard let id = item["id"] as? String, let name = item["name"] as? String else { return nil }
         let place = (item["placeId"] as? String).flatMap { places[$0] } ?? "장소 없음"
-        return PackingPreview(id: id, name: name, place: place)
+        return PackingPreview(id: id, name: name, place: place, action: item["kind"] as? String == "action")
       }
       return PackingEntry(date: Date(), items: items,
         hasItems: !(state["items"] as? [[String: Any]] ?? []).isEmpty, error: false)
@@ -44,8 +45,8 @@ struct PackingProvider: TimelineProvider {
   }
 }
 struct CompletePackingItem: AppIntent {
-  static var title: LocalizedStringResource = "물건 하나 완료"
-  @Parameter(title: "물건 ID") var itemID: String
+  static var title: LocalizedStringResource = "항목 하나 완료"
+  @Parameter(title: "항목 ID") var itemID: String
   init() {}
   init(itemID: String) { self.itemID = itemID }
   func perform() async throws -> some IntentResult {
@@ -68,56 +69,74 @@ struct PackingView: View {
     }
   }
   private var remaining: Int { max(0, entry.items.count - limit) }
+  private let ink = Color(red: 0.125, green: 0.133, blue: 0.122)
   var body: some View {
     Group {
       if lockScreen {
-        VStack(alignment: .leading, spacing: 2) {
-          Text("\(entry.items.count)개 남음\(remaining > 0 ? " / +\(remaining)개는 앱에서" : "")").font(.caption2)
-          if entry.items.isEmpty { Text(emptyTitle).font(.caption).lineLimit(2) }
-          ForEach(Array(entry.items.prefix(limit))) { item in row(item, compact: true) }
-        }
+        if let item = entry.items.first {
+          Button(intent: CompletePackingItem(itemID: item.id)) {
+            VStack(alignment: .leading, spacing: 2) {
+              Text("\(item.place)에서 \(item.action ? "할 일" : "챙길 것")")
+                .font(.system(size: 12, weight: .medium)).lineLimit(1)
+              Label(item.name, systemImage: "circle")
+                .font(.system(size: 15, weight: .bold)).lineLimit(1)
+              Text("총 \(entry.items.count)개 남음").font(.system(size: 10))
+            }
+          }.buttonStyle(.plain)
+            .accessibilityLabel("\(item.place)에서 \(item.name), 누르면 완료")
+        } else { Text(emptyTitle).font(.caption).lineLimit(2) }
       } else {
-        VStack(alignment: .leading, spacing: family == .systemLarge ? 6 : 4) {
-          HStack {
-            Text("PackPing ↗").font(.system(size: family == .systemSmall ? 13 : 15, weight: .heavy, design: .rounded)).lineLimit(1)
+        VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 10) {
+          HStack(alignment: .firstTextBaseline) {
+            Text("PackPing ↗").font(.system(size: family == .systemSmall ? 14 : 18, weight: .heavy, design: .rounded))
             Spacer(minLength: 2)
-            Text("\(entry.items.count)개 남음").font(.caption2).bold().lineLimit(1).minimumScaleFactor(0.7)
+            Text("\(entry.items.count)개 남음").font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
           }
           if entry.items.isEmpty {
             Spacer(minLength: 0)
             Text(emptyTitle).font(.headline).lineLimit(3)
-            Spacer(minLength: 0)
+          } else if family == .systemMedium {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 8) {
+              ForEach(Array(entry.items.prefix(limit))) { item in row(item) }
+            }
           } else {
-            ForEach(Array(entry.items.prefix(limit))) { item in row(item, compact: false) }
-            Spacer(minLength: 0)
+            ForEach(Array(entry.items.prefix(limit))) { item in row(item) }
           }
+          Spacer(minLength: 0)
           Text(remaining > 0 ? "+\(remaining)개 더 보기 ↗" : "전체 목록 열기 ↗")
-            .font(.caption2).foregroundStyle(lockScreen ? Color.primary : Color(red: 0.38, green: 0, blue: 1))
-        }
+            .font(.system(size: 10, weight: .medium)).foregroundStyle(Color(red: 0.38, green: 0, blue: 1))
+        }.foregroundStyle(ink)
       }
     }
     .containerBackground(for: .widget) {
       if lockScreen { Color.clear }
-      else { Color(red: 0.995, green: 0.918, blue: 0.467) }
+      else { Color(red: 0.973, green: 0.961, blue: 0.933) }
     }
     .widgetURL(URL(string: "packping://checklist"))
   }
   private var emptyTitle: String {
-    entry.error ? "앱에서 저장소를 확인해주세요" : entry.hasItems ? "다 챙겼다.\n가볍게 출발!" : "첫 물건을 적어봐요."
+    entry.error ? "앱에서 저장소를 확인해주세요" : entry.hasItems ? "준비 끝.\n가볍게 출발!" : "물건도, 할 일도.\n여기에 적어봐요."
   }
-  private func row(_ item: PackingPreview, compact: Bool) -> some View {
+  private func row(_ item: PackingPreview) -> some View {
     Button(intent: CompletePackingItem(itemID: item.id)) {
-      HStack(spacing: 6) {
-        Image(systemName: "circle").font(compact ? .caption2 : .body)
-        Text(item.name).font(compact ? .caption2 : .system(size: family == .systemLarge ? 14 : 13, weight: .semibold)).lineLimit(1)
+      HStack(alignment: .center, spacing: 8) {
+        Image(systemName: item.action ? "circle.dotted" : "circle")
+          .font(.system(size: family == .systemSmall ? 16 : 20)).foregroundStyle(Color(red: 0.38, green: 0, blue: 1))
+        VStack(alignment: .leading, spacing: 2) {
+          Text("\(item.place)에서 \(item.action ? "할 일" : "챙기기")")
+            .font(.system(size: family == .systemSmall ? 10 : 11, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
+          Text(item.name).font(.system(size: family == .systemSmall ? 14 : 16, weight: .bold)).lineLimit(1)
+        }
         Spacer(minLength: 0)
-        if !compact && family != .systemSmall { Text(item.place).font(.caption2).lineLimit(1).foregroundStyle(.secondary) }
       }
-      .padding(.vertical, compact ? 0 : family == .systemSmall ? 1 : 3)
+      .padding(.horizontal, family == .systemSmall ? 0 : 8)
+      .padding(.vertical, family == .systemLarge ? 7 : 1)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(family == .systemLarge ? Color.white.opacity(0.8) : Color.clear, in: RoundedRectangle(cornerRadius: 14))
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel("\(item.name), \(item.place), 챙겼어요")
+    .accessibilityLabel("\(item.place)에서 \(item.name), 누르면 완료")
   }
 }
 @main
@@ -125,8 +144,8 @@ struct PackPingWidget: Widget {
   let kind = "PackPingWidget"
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: PackingProvider()) { PackingView(entry: $0) }
-      .configurationDisplayName("PackPing 챙길 목록")
-      .description("챙길 물건을 여러 개 보고, 누른 물건 하나만 완료해요. 큰 위젯에서 더 많이 볼 수 있어요.")
+      .configurationDisplayName("PackPing 물건과 할 일")
+      .description("어디서 무엇을 챙기고 할지 확인해요. 누른 항목만 완료해요.")
       .supportedFamilies([.accessoryRectangular, .systemSmall, .systemMedium, .systemLarge])
   }
 }

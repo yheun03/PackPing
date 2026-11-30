@@ -8,7 +8,7 @@
             android:text="챙길 목록" android:textColor="#6100FF" android:textStyle="bold" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="8dp"
-        android:text="물건을 누르면 챙겼어요. 아래로 쭉 내려보세요." android:textSize="11sp" android:textColor="#505050" />
+        android:text="장소별 물건과 할 일. 누른 항목만 완료돼요." android:textSize="11sp" android:textColor="#505050" />
     <ListView android:id="@+id/items" android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:divider="@android:color/transparent" android:dividerHeight="4dp" />
     <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="0dp"

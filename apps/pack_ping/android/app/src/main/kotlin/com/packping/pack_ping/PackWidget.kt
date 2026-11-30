@@ -23,7 +23,7 @@ class PackWidget : AppWidgetProvider() {
             for (widgetId in ids) {
                 val views = RemoteViews(c.packageName, R.layout.pack_widget)
                 views.setTextViewText(R.id.remaining, "${remaining.size}개 남음")
-                views.setTextViewText(R.id.empty, if (state.getJSONArray("items").length() == 0) "앱에서 첫 물건을 적어보세요." else "다 챙겼다. 가볍게 출발!")
+                views.setTextViewText(R.id.empty, if (state.getJSONArray("items").length() == 0) "물건이나 할 일을 적어보세요." else "준비 끝. 가볍게 출발!")
                 val adapter = Intent(c, PackingListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                     .setData(Uri.parse("packping://widget/list/$widgetId"))
                 views.setRemoteAdapter(R.id.items, adapter)
@@ -65,8 +65,8 @@ class PackingListFactory(private val context: Context) : RemoteViewsService.Remo
         val place = places[item.optString("placeId")] ?: "장소 없음"
         return RemoteViews(context.packageName, R.layout.pack_widget_row).apply {
             setTextViewText(R.id.row_name, item.getString("name"))
-            setTextViewText(R.id.row_place, place)
-            setContentDescription(R.id.row_root, "${item.getString("name")}, $place, 누르면 챙겼어요")
+            setTextViewText(R.id.row_place, "${place}에서 ${if (item.optString("kind") == "action") "할 일" else "챙기기"}")
+            setContentDescription(R.id.row_root, "${place}에서 ${item.getString("name")}, 누르면 완료")
             // Use the displayed row's stable ID, even if another row was just completed.
             setOnClickFillInIntent(R.id.row_root, Intent().putExtra("itemId", id))
         }
