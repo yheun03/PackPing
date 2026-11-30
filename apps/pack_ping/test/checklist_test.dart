@@ -62,6 +62,55 @@ void main() {
     expect(() => s.moveItem('laptop', 'deleted'), throwsStateError);
     expect(s.items.first.placeId, isNull);
   });
+  test('이전 항목은 물건으로 읽고 할 일의 종류와 등록 횟수를 보존한다', () {
+    final old = PackingItem.fromJson({
+      'id': 'old',
+      'name': '사원증',
+      'done': false,
+    });
+    expect(old.kind, ItemKind.item);
+    expect(old.registrations, 1);
+    final s = sample()
+      ..saveItem(
+        const PackingItem(
+          id: 'gas',
+          name: '가스 확인하기',
+          kind: ItemKind.action,
+          registrations: 3,
+          placeId: 'home',
+        ),
+      );
+    s.complete('gas', true);
+    s.moveItem('gas', 'cafe');
+    s.deletePlace('cafe');
+    final action = Checklist.fromJson(jsonDecode(jsonEncode(s.toJson())))
+        .items
+        .last;
+    expect(action.isAction, true);
+    expect(action.registrations, 3);
+    expect(action.done, true);
+    expect(action.placeId, isNull);
+  });
+  test('명시적 재등록 3회부터 추천하고 체크 취소와 중복 입력은 집계하지 않는다', () {
+    final s = Checklist();
+    s.register('1', '창문 닫기', null, ItemKind.action);
+    s.register('2', '창문 닫기', null, ItemKind.action);
+    expect(s.items.single.registrations, 1);
+    expect(s.suggestions(ItemKind.action), isEmpty);
+    s.complete('1', true);
+    s.register('3', '창문 닫기', null, ItemKind.action);
+    expect(s.suggestions(ItemKind.action), isEmpty);
+    s.complete('1', true);
+    s.complete('1', false);
+    expect(s.items.single.registrations, 2);
+    s.complete('1', true);
+    s.register('4', '창문 닫기', null, ItemKind.action);
+    expect(s.items.single.done, false);
+    expect(s.suggestions(ItemKind.action).single.registrations, 3);
+    expect(s.suggestions(ItemKind.item), isEmpty);
+    s.items.clear();
+    expect(s.suggestions(ItemKind.action), isEmpty);
+  });
   test('브라우저 저장소에서 새 저장 객체로 복원하고 완료를 취소한다', () async {
     SharedPreferences.setMockInitialValues({});
     await ChecklistStore().update(

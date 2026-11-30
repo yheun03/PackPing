@@ -160,6 +160,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     placeId: placeId,
                     done: item?.done ?? false,
                     kind: kind,
+                    registrations: item?.registrations ?? 1,
                   ),
                 );
               },
@@ -184,6 +185,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             placeId: result.placeId,
             done: latest?.done ?? result.done,
             kind: result.kind,
+            registrations:
+                latest != null &&
+                    (latest.kind != result.kind ||
+                        latest.name.trim().toLowerCase() !=
+                            result.name.trim().toLowerCase())
+                ? 1
+                : latest?.registrations ?? result.registrations,
           ),
         );
       });
@@ -1112,16 +1120,53 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget suggestionChips() {
+    final suggestions = data!.suggestions(_quickKind);
     final examples = _quickKind == ItemKind.action
-      ? ['창문 닫기', '가스 확인하기', '불 끄기'] : ['사원증', '충전기', '에어팟', '지갑'];
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('처음이라면 이런 것부터'),
-      Wrap(spacing: 6, runSpacing: 4, children: examples.map((name) {
-        final exists = data!.items.any((i) => i.name == name && i.kind == _quickKind && i.placeId == _quickPlace && !i.done);
-        return ActionChip(avatar: Icon(exists ? Icons.check : Icons.add, size: 14), label: Text(name),
-          onPressed: busy || exists ? null : () => addName(name));
-      }).toList()),
-      const Text('고정 예시예요. 사용 기록으로 추천한 항목은 아니에요.', style: TextStyle(fontSize: 11)),
-    ]);
+        ? ['창문 닫기', '가스 확인하기', '불 끄기']
+        : ['사원증', '충전기', '에어팟', '지갑'];
+    final names = suggestions.isEmpty
+        ? examples
+        : suggestions.map((i) => i.name).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          suggestions.isEmpty ? '처음이라면 이런 것부터' : '자주 등록한 항목',
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF666963),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: names.map((name) {
+            final exists = data!.items.any(
+              (i) =>
+                  i.name.trim().toLowerCase() == name.toLowerCase() &&
+                  i.kind == _quickKind &&
+                  i.placeId == _quickPlace &&
+                  !i.done,
+            );
+            return ActionChip(
+              avatar: Icon(exists ? Icons.check : Icons.add, size: 14),
+              label: Text(name),
+              onPressed: busy || exists ? null : () => addName(name),
+            );
+          }).toList(),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(
+            suggestions.isEmpty
+                ? '고정 예시예요. 사용 기록으로 추천한 항목은 아니에요.'
+                : '이름과 종류가 같은 항목을 3회 이상 등록한 기록이에요.',
+            style: const TextStyle(fontSize: 11, color: Color(0xFF787A75)),
+          ),
+        ),
+      ],
+    );
   }
 }

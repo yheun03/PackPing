@@ -42,11 +42,13 @@ class PackingItem {
     this.placeId,
     this.done = false,
     this.kind = ItemKind.item,
+    this.registrations = 1,
   });
   final String id, name;
   final String? placeId;
   final bool done;
   final ItemKind kind;
+  final int registrations;
   bool get isAction => kind == ItemKind.action;
   factory PackingItem.fromJson(Map<String, dynamic> j) => PackingItem(
     id: j['id'] as String,
@@ -54,6 +56,7 @@ class PackingItem {
     placeId: j['placeId'] as String?,
     done: j['done'] == true,
     kind: j['kind'] == 'action' ? ItemKind.action : ItemKind.item,
+    registrations: (j['registrations'] as int?) ?? 1,
   );
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -61,6 +64,7 @@ class PackingItem {
     'placeId': placeId,
     'done': done,
     'kind': kind.name,
+    'registrations': registrations,
   };
 }
 
@@ -107,9 +111,11 @@ class Checklist {
       placeId: i.placeId,
       done: done,
       kind: i.kind,
+      registrations: i.registrations,
     );
   }
 
+  // Explicit registration counts only. Checking, undoing and widget completion do not add uses.
   void register(String id, String name, String? placeId, ItemKind kind) {
     final existing = items
         .where(
@@ -126,8 +132,29 @@ class Checklist {
         name: name.trim(),
         placeId: placeId,
         kind: kind,
+        registrations: (existing?.registrations ?? 0) + 1,
       ),
     );
+  }
+
+  List<PackingItem> suggestions(ItemKind kind) {
+    final grouped = <String, PackingItem>{};
+    for (final item in items.where((i) => i.kind == kind)) {
+      final key = item.name.trim().toLowerCase();
+      final count = (grouped[key]?.registrations ?? 0) + item.registrations;
+      grouped[key] = PackingItem(
+        id: item.id,
+        name: item.name,
+        kind: kind,
+        registrations: count,
+      );
+    }
+    final result = grouped.values.where((i) => i.registrations >= 3).toList();
+    result.sort((a, b) {
+      final order = b.registrations.compareTo(a.registrations);
+      return order == 0 ? a.name.compareTo(b.name) : order;
+    });
+    return result.take(4).toList();
   }
 
   void savePlace(Place place) {
@@ -154,6 +181,7 @@ class Checklist {
         placeId: placeId,
         done: item.done,
         kind: item.kind,
+        registrations: item.registrations,
       ),
     );
   }
@@ -168,6 +196,7 @@ class Checklist {
           name: i.name,
           done: i.done,
           kind: i.kind,
+          registrations: i.registrations,
         );
       }
     }
