@@ -39,12 +39,15 @@ final class PackLocation: NSObject, CLLocationManagerDelegate {
         $0["enabled"] as? Bool == true && $0["lat"] is NSNumber && $0["lng"] is NSNumber
       }
       let desired = manager.authorizationStatus == .authorizedAlways ? places : []
+      var unchangedIDs = Set<String>()
       for region in manager.monitoredRegions {
         let matching = desired.first { $0["id"] as? String == region.identifier }
         if let matching = matching, let circle = region as? CLCircularRegion,
           circle.center.latitude == (matching["lat"] as? NSNumber)?.doubleValue,
           circle.center.longitude == (matching["lng"] as? NSNumber)?.doubleValue,
-          circle.radius == (matching["radius"] as? NSNumber)?.doubleValue { continue }
+          circle.radius == (matching["radius"] as? NSNumber)?.doubleValue {
+          unchangedIDs.insert(region.identifier); continue
+        }
         manager.stopMonitoring(for: region)
       }
       for place in desired.prefix(20) {
@@ -52,7 +55,7 @@ final class PackLocation: NSObject, CLLocationManagerDelegate {
           let lat = (place["lat"] as? NSNumber)?.doubleValue,
           let lng = (place["lng"] as? NSNumber)?.doubleValue,
           let radius = (place["radius"] as? NSNumber)?.doubleValue else { continue }
-        if manager.monitoredRegions.contains(where: { $0.identifier == id }) { continue }
+        if unchangedIDs.contains(id) { continue }
         let region = CLCircularRegion(center: CLLocationCoordinate2D(latitude: lat, longitude: lng), radius: radius, identifier: id)
         region.notifyOnEntry = true; region.notifyOnExit = true
         manager.startMonitoring(for: region)

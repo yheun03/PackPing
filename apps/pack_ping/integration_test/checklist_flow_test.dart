@@ -1,0 +1,66 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pack_ping/app.dart';
+import 'package:pack_ping/storage/checklist_store.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('위치 권한 없이 실제 화면에서 등록하고 완료한 뒤 다시 연다', (tester) async {
+    final store = ChecklistStore();
+    await store.update((s) {
+      s.items.clear();
+      s.places.clear();
+    });
+    await tester.pumpWidget(const PackPingApp());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '사원증');
+    await tester.tap(find.byTooltip('물건 추가'));
+    await tester.pumpAndSettle();
+    expect(find.text('사원증'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect((await store.read()).items.single.done, true);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const PackPingApp());
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(find.byType(Checkbox).first).value, true);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect((await store.read()).items.single.done, false);
+    await tester.tap(find.text('장소 등록'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '집');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect((await store.read()).places.single.name, '집');
+    await tester.tap(find.byTooltip('사원증 관리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('이름과 장소 수정'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '출입 사원증');
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('집').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.text('집  1개 남음'), findsOneWidget);
+    expect(find.text('출입 사원증'), findsOneWidget);
+    await tester.tap(find.byTooltip('장소 관리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    expect((await store.read()).items.single.placeId, isNull);
+    expect(find.text('출입 사원증'), findsOneWidget);
+    await tester.tap(find.byTooltip('출입 사원증 관리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('삭제'));
+    await tester.pumpAndSettle();
+    expect((await store.read()).items, isEmpty);
+  });
+}

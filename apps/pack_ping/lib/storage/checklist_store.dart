@@ -1,7 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/checklist.dart';
 
 const mobileChannel = MethodChannel('pack_ping/native');
@@ -14,9 +16,14 @@ bool get isMobile =>
 class ChecklistStore {
   static const key = 'pack_ping.checklist.v1';
   Future<Checklist> read() async {
-    final raw = isMobile
-        ? await mobileChannel.invokeMethod<String>('read')
-        : (await SharedPreferences.getInstance()).getString(key);
+    String? raw;
+    if (isMobile) {
+      raw = await mobileChannel.invokeMethod<String>('read');
+    } else {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.reload();
+      raw = preferences.getString(key);
+    }
     return raw == null ? Checklist() : Checklist.fromJson(jsonDecode(raw));
   }
 
@@ -29,12 +36,16 @@ class ChecklistStore {
       state.revision++;
       final raw = jsonEncode(state.toJson());
       if (isMobile) {
-        final saved = await mobileChannel
-            .invokeMethod<bool>('save', {'expected': expected, 'json': raw});
+        final saved = await mobileChannel.invokeMethod<bool>('save', {
+          'expected': expected,
+          'json': raw,
+        });
         if (saved != true) continue;
       } else {
-        final saved =
-            await (await SharedPreferences.getInstance()).setString(key, raw);
+        final saved = await (await SharedPreferences.getInstance()).setString(
+          key,
+          raw,
+        );
         if (!saved) throw StateError('저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.');
       }
       return state;

@@ -1,18 +1,22 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pack_ping/models/checklist.dart';
 import 'package:pack_ping/storage/checklist_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Checklist sample() => Checklist(places: [
-      const Place(id: 'home', name: '집'),
-      const Place(id: 'cafe', name: '카페'),
-    ], items: [
-      const PackingItem(id: 'laptop', name: '노트북', placeId: 'home'),
-      const PackingItem(id: 'badge', name: '사원증', placeId: 'home'),
-      const PackingItem(id: 'charger', name: '충전기', placeId: 'cafe'),
-    ]);
+Checklist sample() => Checklist(
+  places: [
+    const Place(id: 'home', name: '집'),
+    const Place(id: 'cafe', name: '카페'),
+  ],
+  items: [
+    const PackingItem(id: 'laptop', name: '노트북', placeId: 'home'),
+    const PackingItem(id: 'badge', name: '사원증', placeId: 'home'),
+    const PackingItem(id: 'charger', name: '충전기', placeId: 'cafe'),
+  ],
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,8 +51,9 @@ void main() {
   });
   test('브라우저 저장소에서 새 저장 객체로 복원하고 완료를 취소한다', () async {
     SharedPreferences.setMockInitialValues({});
-    await ChecklistStore()
-        .update((s) => s.saveItem(const PackingItem(id: '1', name: '사원증')));
+    await ChecklistStore().update(
+      (s) => s.saveItem(const PackingItem(id: '1', name: '사원증')),
+    );
     await ChecklistStore().update((s) => s.complete('1', true));
     expect((await ChecklistStore().read()).items.single.done, true);
     await ChecklistStore().update((s) => s.complete('1', false));
