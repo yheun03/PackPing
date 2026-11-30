@@ -4,11 +4,14 @@
 @use 'typography-vars';
 @use 'button';
 
-$ink: map.get($ds-font-color, '02-black');
+$ink: #20221f;
+$paper: #f8f5ee;
+$mint: #bdeedc;
+$lavender: #e8dbff;
 $brand: map.get($ds-brand, 'main');
-$line: map.get($ds-line-color, 'regular');
+$line: $ink;
 $muted: map.get($ds-font-color, '03-gray');
-$surface: map.get($ds-bg-color, 'regular');
+$surface: #feea77;
 
 @font-face {
   font-family: Pretendard;
@@ -33,7 +36,7 @@ html {
 body {
   margin: 0;
   color: $ink;
-  background: map.get($ds-bg-color, 'white');
+  background: $paper;
   @include font(B2_KR_Rg);
   word-break: keep-all;
 }
@@ -101,9 +104,17 @@ p {
     font-weight: 600;
     letter-spacing: 1px;
     margin-bottom: 18px;
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid $ink;
+    border-radius: 6px;
+    background: $surface;
+    color: $ink;
   }
   h1 {
-    @include font(D4_KR_Sb);
+    @include font(D3_KR_Sb);
+    letter-spacing: -0.045em;
+    line-height: 1.12;
     margin-bottom: 28px;
   }
   &__lead {
@@ -135,9 +146,11 @@ p {
   &__preview {
     background: map.get($ds-bg-color, 'white');
     padding: 28px;
-    border: 1px solid $line;
-    border-radius: 22px;
-    box-shadow: 14px 20px 0 $surface;
+    border: 2px solid $ink;
+    border-radius: 28px;
+    background: $surface;
+    box-shadow: 9px 10px 0 $lavender;
+    transform: rotate(2deg);
   }
   &__preview-top {
     display: flex;
@@ -185,8 +198,9 @@ p {
   &__notification {
     display: flex;
     gap: 14px;
-    background: $surface;
-    border-radius: 12px;
+    background: map.get($ds-bg-color, 'white');
+    border: 1.5px solid $ink;
+    border-radius: 16px;
     padding: 18px;
     margin-top: 24px;
     p {
@@ -212,8 +226,13 @@ p {
     gap: 40px;
   }
   &__example {
-    border-left: 2px solid $brand;
-    padding: 0 24px;
+    border: 1.5px solid $ink;
+    border-radius: 24px;
+    padding: 28px;
+    background: $mint;
+    &:nth-child(2) {
+      background: $lavender;
+    }
     h3 {
       @include font(H5_KR_Sb);
       margin: 8px 0 12px;
@@ -279,11 +298,22 @@ p {
   }
   &__closing {
     padding: 50px 24px;
-    background: $surface;
-    border-radius: 16px;
+    background: $mint;
+    border: 2px solid $ink;
+    border-radius: 24px;
     text-align: center;
     h2 {
       @include font(H3_KR_Sb);
+    }
+  }
+  &__hero-copy .app-button,
+  &__closing .app-button {
+    border: 2px solid $ink;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 $ink;
+    &:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 $ink;
     }
   }
   &__footer {
@@ -335,6 +365,16 @@ p {
     }
     &__section {
       padding: 48px 0;
+    }
+    &__hero-copy .app-button,
+    &__closing .app-button {
+      border: 2px solid $ink;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 $ink;
+      &:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0 $ink;
+      }
     }
     &__footer {
       gap: 12px;

@@ -17,6 +17,12 @@ const examples = [
   },
 ];
 const features = [
+  {
+    name: '현재 위치와 주소로 장소 선택',
+    ios: '지원',
+    android: '지원',
+    web: '지원',
+  },
   { name: '물건과 장소 관리', ios: '지원', android: '지원', web: '지원' },
   { name: '완료와 완료 취소', ios: '지원', android: '지원', web: '지원' },
   {
@@ -27,8 +33,8 @@ const features = [
   },
   {
     name: '위젯에서 확인과 완료',
-    ios: '잠금화면, iOS 17 이상',
-    android: '홈 화면',
+    ios: '홈 화면 최대 8개, 잠금화면 2개',
+    android: '홈 화면에서 전체 목록 스크롤',
     web: '미지원',
   },
   {
@@ -42,6 +48,12 @@ const stores = [
   { name: 'App Store', url: links.appStore },
   { name: 'Google Play', url: links.googlePlay },
 ];
+const previewItems = [
+  { name: '노트북', done: true },
+  { name: '사원증', done: false },
+  { name: '충전기', done: false },
+  { name: '에어팟', done: false },
+];
 const privacy = [
   {
     title: '준비물은 내 기기에',
@@ -49,7 +61,7 @@ const privacy = [
   },
   {
     title: '위치는 알림을 위해서만',
-    text: '모바일에서 직접 입력한 장소의 좌표와 반경을 운영체제에 등록해 이탈을 감지해요. 위치 이동 기록을 서버에 보내지 않아요. 권한을 거부해도 체크리스트는 사용할 수 있어요.',
+    text: '현재 위치는 버튼을 누를 때 한 번 확인해요. 주소 검색은 모바일의 Apple 또는 Google 서비스, 웹의 Photon 서비스로 검색어를 보내요. 선택한 장소는 기기에 저장하고 모바일에서 이탈 알림에 사용해요. 권한을 거부해도 목록은 쓸 수 있어요.',
   },
   {
     title: '삭제도 직접, 간단하게',
@@ -102,19 +114,24 @@ const privacy = [
         </div>
         <div
           class="home__preview"
-          aria-label="사용 예시: 집에 사원증 한 개가 남은 준비물 목록"
+          aria-label="사용 예시: 사원증, 충전기, 에어팟 세 개가 남은 준비물 목록"
         >
           <div class="home__preview-top">
             <span>PackPing</span><span aria-hidden="true">↗</span>
           </div>
           <p class="home__preview-label">내일 아침, 가볍게 나가요</p>
-          <h2>집 <span>1개 남음</span></h2>
-          <div class="home__sample home__sample--done">
-            <span aria-hidden="true">✓</span><s>노트북</s
-            ><small>챙겼어요</small>
-          </div>
-          <div class="home__sample">
-            <span aria-hidden="true">□</span>사원증<small>잊지 마세요</small>
+          <h2>집 <span>3개 남음</span></h2>
+          <div
+            v-for="item in previewItems"
+            :key="item.name"
+            class="home__sample"
+            :class="{ 'home__sample--done': item.done }"
+          >
+            <span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
+            <s v-if="item.done">{{ item.name }}</s><strong v-else>{{
+              item.name
+            }}</strong>
+            <small>{{ item.done ? '챙겼어요' : '챙길 차례' }}</small>
           </div>
           <div class="home__notification">
             <span aria-hidden="true">↗</span>
@@ -123,7 +140,9 @@ const privacy = [
               <p>집을 떠나기 전, 한 번 더 확인해요.</p>
             </div>
           </div>
-          <p class="home__preview-note">모바일 위치 알림 사용 예시</p>
+          <p class="home__preview-note">
+            홈 화면 목록과 모바일 위치 알림 사용 예시
+          </p>
         </div>
       </section>
       <section id="how" class="home__section" aria-labelledby="how-title">
