@@ -33,27 +33,34 @@ class Place {
   };
 }
 
+enum ItemKind { item, action }
+
 class PackingItem {
   const PackingItem({
     required this.id,
     required this.name,
     this.placeId,
     this.done = false,
+    this.kind = ItemKind.item,
   });
   final String id, name;
   final String? placeId;
   final bool done;
+  final ItemKind kind;
+  bool get isAction => kind == ItemKind.action;
   factory PackingItem.fromJson(Map<String, dynamic> j) => PackingItem(
     id: j['id'] as String,
     name: j['name'] as String,
     placeId: j['placeId'] as String?,
     done: j['done'] == true,
+    kind: j['kind'] == 'action' ? ItemKind.action : ItemKind.item,
   );
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'placeId': placeId,
     'done': done,
+    'kind': kind.name,
   };
 }
 
@@ -81,7 +88,7 @@ class Checklist {
   List<PackingItem> pending(String? placeId) =>
       items.where((i) => i.placeId == placeId && !i.done).toList();
   void saveItem(PackingItem item) {
-    if (item.name.trim().isEmpty) throw ArgumentError('물건 이름을 입력하세요.');
+    if (item.name.trim().isEmpty) throw ArgumentError('항목 이름을 입력하세요.');
     final index = items.indexWhere((i) => i.id == item.id);
     if (index < 0) {
       items.add(item);
@@ -99,6 +106,27 @@ class Checklist {
       name: i.name,
       placeId: i.placeId,
       done: done,
+      kind: i.kind,
+    );
+  }
+
+  void register(String id, String name, String? placeId, ItemKind kind) {
+    final existing = items
+        .where(
+          (i) =>
+              i.placeId == placeId &&
+              i.kind == kind &&
+              i.name.trim().toLowerCase() == name.trim().toLowerCase(),
+        )
+        .firstOrNull;
+    if (existing != null && !existing.done) return;
+    saveItem(
+      PackingItem(
+        id: existing?.id ?? id,
+        name: name.trim(),
+        placeId: placeId,
+        kind: kind,
+      ),
     );
   }
 
@@ -125,6 +153,7 @@ class Checklist {
         name: item.name,
         placeId: placeId,
         done: item.done,
+        kind: item.kind,
       ),
     );
   }
@@ -134,7 +163,12 @@ class Checklist {
     for (var n = 0; n < items.length; n++) {
       final i = items[n];
       if (i.placeId == id) {
-        items[n] = PackingItem(id: i.id, name: i.name, done: i.done);
+        items[n] = PackingItem(
+          id: i.id,
+          name: i.name,
+          done: i.done,
+          kind: i.kind,
+        );
       }
     }
   }

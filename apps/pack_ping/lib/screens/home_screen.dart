@@ -84,24 +84,47 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> itemDialog([PackingItem? item]) async {
     final name = TextEditingController(text: item?.name);
     String? nameError;
+    var kind = item?.kind ?? _quickKind;
     var placeId = item == null ? _quickPlace : item.placeId;
     final route = DialogRoute<PackingItem>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
           scrollable: true,
-          title: Text(item == null ? '물건 등록' : '물건 수정'),
+          title: Text(item == null ? '항목 등록' : '항목 수정'),
           content: SizedBox(
             width: 360,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                SegmentedButton<ItemKind>(
+                  segments: const [
+                    ButtonSegment(
+                      value: ItemKind.item,
+                      label: Text('챙길 물건'),
+                      icon: Icon(Icons.backpack_outlined),
+                    ),
+                    ButtonSegment(
+                      value: ItemKind.action,
+                      label: Text('할 일'),
+                      icon: Icon(Icons.task_alt),
+                    ),
+                  ],
+                  selected: {kind},
+                  onSelectionChanged: (v) => setDialog(() => kind = v.single),
+                ),
+                const SizedBox(height: 16),
                 TextField(
                   controller: name,
                   autofocus: true,
                   maxLength: 80,
-                  decoration: InputDecoration(labelText: '물건 이름', errorText: nameError),
-                  onChanged: (_) { if (nameError != null) setDialog(() => nameError = null); },
+                  decoration: InputDecoration(
+                    labelText: kind == ItemKind.action ? '할 일' : '물건 이름',
+                    errorText: nameError,
+                  ),
+                  onChanged: (_) {
+                    if (nameError != null) setDialog(() => nameError = null);
+                  },
                 ),
                 DropdownButtonFormField<String>(
                   initialValue: placeId ?? '',
@@ -126,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             FilledButton(
               onPressed: () {
                 if (name.text.trim().isEmpty) {
-                  setDialog(() => nameError = '챙길 물건 이름을 입력해주세요.');
+                  setDialog(() => nameError = '물건이나 할 일을 입력해주세요.');
                   return;
                 }
                 Navigator.pop(
@@ -136,6 +159,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     name: name.text.trim(),
                     placeId: placeId,
                     done: item?.done ?? false,
+                    kind: kind,
                   ),
                 );
               },
@@ -159,6 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             name: result.name,
             placeId: result.placeId,
             done: latest?.done ?? result.done,
+            kind: result.kind,
           ),
         );
       });
@@ -233,6 +258,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  ItemKind _quickKind = ItemKind.item;
   String _filter = 'all';
   String? _dragging;
   final Set<String> _expanded = {};
@@ -366,7 +392,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          done ? '${item.name}, 챙겼다!' : '${item.name}, 다시 챙길 목록에 넣었어요.',
+          done
+              ? '${item.name}, ${item.isAction ? '해냈다!' : '챙겼다!'}'
+              : '${item.name}, 다시 할 목록에 넣었어요.',
         ),
         action: done
             ? SnackBarAction(
@@ -388,7 +416,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             controlAffinity: ListTileControlAffinity.leading,
             dense: true,
             checkboxShape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(7),
+              borderRadius: BorderRadius.circular(item.isAction ? 12 : 6),
             ),
             activeColor: PackColors.purple,
             title: Text(
@@ -399,6 +427,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
                 decoration: item.done ? TextDecoration.lineThrough : null,
               ),
+            ),
+            subtitle: Text(
+              item.isAction ? '할 일' : '챙길 물건',
+              style: const TextStyle(fontSize: 11, color: Color(0xFF787A75)),
             ),
             value: item.done,
             onChanged: busy ? null : (v) => toggleItem(item, v!),
@@ -413,7 +445,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           onSelected: (v) async {
             if (v == 'edit') {
               await itemDialog(item);
-            } else if (await confirm('물건 삭제', '${item.name}을 삭제할까요?')) {
+            } else if (await confirm('항목 삭제', '${item.name}을 삭제할까요?')) {
               await update((s) => s.items.removeWhere((i) => i.id == item.id));
             }
           },
@@ -485,9 +517,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          '${before.name} 이동 완료 → $label',
-        ),
+        content: Text('${before.name} 이동 완료 → $label'),
         action: SnackBarAction(
           label: '되돌리기',
           onPressed: () async {
@@ -640,7 +670,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   if (items.isEmpty)
                     const Padding(
                       padding: EdgeInsets.all(20),
-                      child: Text('여기서 챙길 물건을 위에 적어보세요.'),
+                      child: Text('여기서 챙길 물건이나 할 일을 적어보세요.'),
                     ),
                   if (done.isNotEmpty) ...[
                     Align(
@@ -654,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           expanded ? Icons.expand_less : Icons.expand_more,
                         ),
                         label: Text(
-                          '챙긴 물건 ${done.length}개 ${expanded ? '접기' : '보기'}',
+                          '완료한 항목 ${done.length}개 ${expanded ? '접기' : '보기'}',
                         ),
                       ),
                     ),
@@ -723,8 +753,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           total == 0
               ? '기억할 건,\n여기에 맡겨.'
               : left == 0
-              ? '다 챙겼다.\n가볍게 출발!'
-              : '$left개만 더,\n챙기면 출발!',
+              ? '준비 끝.\n가볍게 출발!'
+              : '$left개만 더,\n체크하면 출발!',
           style: TextStyle(
             fontSize: total == 0 ? 42 : 36,
             height: 1.12,
@@ -736,7 +766,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           const SizedBox(height: 14),
           Text(
             _filter == 'all'
-                ? '사원증부터 에어팟까지. 떠오를 때 적어둬요.'
+                ? '사원증도, 창문 닫기도. 떠오를 때 적어둬요.'
                 : '${selectedPlaceName()}에서 챙길 물건을 적어둬요.',
             style: const TextStyle(fontSize: 14, color: Color(0xFF505050)),
           ),
@@ -758,7 +788,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               const SizedBox(width: 12),
               Text(
-                '$done / $total 챙김',
+                '$done / $total 완료',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -871,7 +901,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     children: [
                       const Expanded(
                         child: Text(
-                          '어디서 챙길까요?',
+                          '어디에서 기억할까요?',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -903,6 +933,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  SegmentedButton<ItemKind>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ItemKind.item,
+                        label: Text('챙길 물건'),
+                        icon: Icon(Icons.backpack_outlined),
+                      ),
+                      ButtonSegment(
+                        value: ItemKind.action,
+                        label: Text('할 일'),
+                        icon: Icon(Icons.task_alt),
+                      ),
+                    ],
+                    selected: {_quickKind},
+                    onSelectionChanged: busy
+                        ? null
+                        : (v) => setState(() => _quickKind = v.single),
+                  ),
+                  const SizedBox(height: 14),
                   TextField(
                     controller: quickName,
                     maxLength: 80,
@@ -910,10 +959,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => quickAdd(),
                     decoration: InputDecoration(
-                      labelText: '챙길 물건 빠르게 등록',
+                      labelText: _quickKind == ItemKind.action
+                          ? '할 일 빠르게 등록'
+                          : '챙길 물건 빠르게 등록',
                       hintText: _quickPlace == null
-                          ? '예: 사원증, 에어팟, 충전기'
-                          : '${selectedPlaceName()}에서 챙길 물건',
+                          ? (_quickKind == ItemKind.action
+                                ? '예: 창문 닫기, 가스 확인하기'
+                                : '예: 사원증, 에어팟, 충전기')
+                          : '${selectedPlaceName()}에서 ${_quickKind == ItemKind.action ? '할 일' : '챙길 물건'}',
                       counterText: '',
                       suffixIcon: Padding(
                         padding: const EdgeInsets.all(5),
@@ -930,26 +983,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: ['사원증', '충전기', '에어팟', '지갑'].map((name) {
-                      final exists = data!.items.any(
-                        (i) =>
-                            i.name == name &&
-                            i.placeId == _quickPlace &&
-                            !i.done,
-                      );
-                      return ActionChip(
-                        avatar: Icon(
-                          exists ? Icons.check : Icons.add,
-                          size: 14,
-                        ),
-                        label: Text(name),
-                        onPressed: busy || exists ? null : () => addName(name),
-                      );
-                    }).toList(),
-                  ),
+                  suggestionChips(),
                   Row(
                     children: [
                       Expanded(
@@ -973,7 +1007,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   const Row(
                     children: [
                       Text(
-                        'MY PACKING LIST',
+                        'MY EVERYDAY CHECK',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -999,7 +1033,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           Icon(Icons.north_east, size: 32),
                           SizedBox(height: 14),
                           Text(
-                            '첫 번째 물건,\n가볍게 적어볼까요?',
+                            '물건도, 할 일도.\n여기에 적어볼까요?',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
@@ -1008,7 +1042,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           SizedBox(height: 10),
                           Text(
-                            '위의 추천 물건을 누르면 바로 등록돼요.\n완료한 물건은 접어두고, 남은 것부터 보여드려요.',
+                            '위의 예시를 누르면 바로 등록돼요.\n완료한 항목은 접어두고, 남은 것부터 보여드려요.',
                           ),
                         ],
                       ),
@@ -1074,22 +1108,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<bool> addName(String name) async {
-    final id = newId();
-    final place = _quickPlace;
-    final saved = await update((s) {
-      final existing = s.items
-          .where(
-            (i) =>
-                i.placeId == place &&
-                i.name.trim().toLowerCase() == name.toLowerCase(),
-          )
-          .firstOrNull;
-      if (existing != null) {
-        s.complete(existing.id, false);
-      } else {
-        s.saveItem(PackingItem(id: id, name: name, placeId: place));
-      }
-    });
-    return saved;
+    return update((s) => s.register(newId(), name, _quickPlace, _quickKind));
+  }
+
+  Widget suggestionChips() {
+    final examples = _quickKind == ItemKind.action
+      ? ['창문 닫기', '가스 확인하기', '불 끄기'] : ['사원증', '충전기', '에어팟', '지갑'];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('처음이라면 이런 것부터'),
+      Wrap(spacing: 6, runSpacing: 4, children: examples.map((name) {
+        final exists = data!.items.any((i) => i.name == name && i.kind == _quickKind && i.placeId == _quickPlace && !i.done);
+        return ActionChip(avatar: Icon(exists ? Icons.check : Icons.add, size: 14), label: Text(name),
+          onPressed: busy || exists ? null : () => addName(name));
+      }).toList()),
+      const Text('고정 예시예요. 사용 기록으로 추천한 항목은 아니에요.', style: TextStyle(fontSize: 11)),
+    ]);
   }
 }
