@@ -7,11 +7,12 @@ import { Resvg } from '@resvg/resvg-js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (name) => readFile(path.join(root, name));
+await import('../../scripts/generate_mascot_assets.mjs');
 
 // 원본 글꼴은 보존하고 현재 페이지에서 사용하는 문자만 별도 파일로 만듭니다.
 const sources = [
   'pages/index.vue', 'components/AppButton/AppButton.vue',
-  'components/PhoneMockup/PhoneMockup.vue', 'config/screenshots.ts', 'config/site.ts', 'nuxt.config.ts',
+  'components/PhoneMockup/PhoneMockup.vue', 'components/Chaenggimi/Chaenggimi.vue', 'config/screenshots.ts', 'config/site.ts', 'nuxt.config.ts',
 ];
 const contents = await Promise.all(sources.map(read));
 const characters = `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz${contents.join('')}`;

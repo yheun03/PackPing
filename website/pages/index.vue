@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppButton from '~/components/AppButton/AppButton.vue';
 import PhoneMockup from '~/components/PhoneMockup/PhoneMockup.vue';
+import Chaenggimi from '~/components/Chaenggimi/Chaenggimi.vue';
 import { screenshots } from '~/config/screenshots';
 import { links } from '~/config/links';
 import { site } from '~/config/site';
@@ -26,6 +27,39 @@ onMounted(() => {
       motion.add(
         '(prefers-reduced-motion: no-preference)',
         (context) => {
+          const greet = (element: Element) => {
+            const arm = element.querySelector('[data-mascot-arm]');
+            const pose = element.getAttribute('data-mascot-pose');
+            if (!arm) return;
+            gsap.fromTo(
+              arm,
+              { rotation: -6 },
+              {
+                rotation: pose === 'think' ? 3 : 9,
+                svgOrigin: pose === 'celebrate' ? '268 260' : '400 280',
+                duration: pose === 'think' ? 0.3 : 0.2,
+                repeat: 5,
+                yoyo: true,
+                ease: 'sine.inOut',
+                overwrite: 'auto',
+                clearProps: 'transform',
+              },
+            );
+            if (pose === 'celebrate') {
+              gsap.fromTo(
+                element,
+                { y: 0 },
+                {
+                  y: -10,
+                  duration: 0.25,
+                  repeat: 3,
+                  yoyo: true,
+                  ease: 'power1.out',
+                  clearProps: 'transform',
+                },
+              );
+            }
+          };
           gsap.from('.home__hero-visual', {
             y: 24,
             duration: 0.8,
@@ -39,6 +73,16 @@ onMounted(() => {
             ease: 'back.out(1.3)',
             clearProps: 'transform',
           });
+          const welcome = page.value?.querySelector('.home__mascot');
+          if (welcome) greet(welcome);
+          const listeners: Array<() => void> = [];
+          page.value?.querySelectorAll('.chaenggimi').forEach((element) => {
+            const replay = () => context.add(() => greet(element));
+            element.addEventListener('pointerenter', replay);
+            listeners.push(() =>
+              element.removeEventListener('pointerenter', replay),
+            );
+          });
 
           const observer = new IntersectionObserver(
             (entries) => {
@@ -51,6 +95,7 @@ onMounted(() => {
                     ease: 'power2.out',
                     clearProps: 'transform',
                   });
+                  entry.target.querySelectorAll('.chaenggimi').forEach(greet);
                 });
                 observer.unobserve(entry.target);
               }
@@ -60,7 +105,10 @@ onMounted(() => {
           page.value
             ?.querySelectorAll('.home__guide-step, .home__closing')
             .forEach((element) => observer.observe(element));
-          return () => observer.disconnect();
+          return () => {
+            observer.disconnect();
+            listeners.forEach((remove) => remove());
+          };
         },
         page.value,
       );
@@ -128,18 +176,21 @@ const guideSteps = [
     text: '집이나 카페처럼 장소를 정해요. 이름만 저장해도 괜찮아요.',
     label: '장소 등록',
     screen: screenshots.place,
+    pose: 'point',
   },
   {
     title: '무엇을 챙길까요?',
     text: '사원증부터 창문 닫기까지, 챙길 물건과 할 일을 적어요.',
     label: '물건과 할 일 추가',
     screen: screenshots.home,
+    pose: 'think',
   },
   {
     title: '챙겼다면 체크!',
     text: '준비한 항목을 눌러 체크해요. 완료 목록에서 되돌릴 수 있어요.',
     label: '완료 체크',
     screen: screenshots.checklist,
+    pose: 'celebrate',
   },
 ];
 const questions = [
@@ -332,13 +383,10 @@ useHead({
             <div class="home__phone home__phone--front">
               <PhoneMockup v-bind="screenshots.home" eager />
             </div>
-            <img
+            <Chaenggimi
               class="home__mascot"
-              :src="brand.mascot"
-              width="415"
-              height="400"
-              alt="보라색 가방을 멘 외출 준비 친구 챙김이"
-              decoding="async"
+              pose="wave"
+              alt="웃으며 손을 흔드는 챙김이"
             />
           </div>
           <p class="home__preview-note">앱 화면 캡처 영역</p>
@@ -355,6 +403,7 @@ useHead({
           >
             <div class="home__guide-scene">
               <PhoneMockup v-bind="step.screen" />
+              <Chaenggimi class="home__guide-mascot" :pose="step.pose" />
             </div>
             <h3>
               <span class="home__step-number">{{ index + 1 }}.</span>
@@ -435,13 +484,10 @@ useHead({
         </div>
       </section>
       <section class="home__closing">
-        <img
+        <Chaenggimi
           class="home__closing-mascot"
-          :src="brand.mascot"
-          width="415"
-          height="400"
-          alt="외출 준비를 마친 챙김이"
-          loading="lazy"
+          pose="celebrate"
+          alt="두 손을 들고 기뻐하는 챙김이"
         />
         <h2>이제, 챙기러 갈까요?</h2>
         <AppButton :href="links.webApp" variant="fill" tone="primary" size="xl"
