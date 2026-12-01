@@ -3,9 +3,10 @@
 @use 'abstract/typography' as *;
 @use 'typography-vars';
 @use 'button';
+@use 'phone-mockup';
 
 $ink: #20221f;
-$paper: #f8f5ee;
+$paper: #ffffff;
 $mint: #bdeedc;
 $lavender: #e8dbff;
 $brand: map.get($ds-brand, 'main');
@@ -17,13 +18,13 @@ $surface: #feea77;
   font-family: Pretendard;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/Pretendard-Regular.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-Regular.landing.woff2') format('woff2');
 }
 @font-face {
   font-family: Pretendard;
   font-weight: 600;
   font-display: swap;
-  src: url('../fonts/Pretendard-SemiBold.subset.woff2') format('woff2');
+  src: url('../fonts/Pretendard-SemiBold.landing.woff2') format('woff2');
 }
 
 * {
@@ -107,43 +108,62 @@ p {
   }
   &__hero {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 64px;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px;
     align-items: center;
-    padding: 100px 0;
+    padding: 64px 48px;
+    margin: 28px -16px 64px;
+    border-radius: 32px;
+    background: $brand;
+    color: map.get($ds-font-color, '01-white');
   }
   &__hero-visual {
     min-width: 0;
   }
-  &__mascot-welcome {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 24px;
+  &__phone-stage {
+    position: relative;
+    min-height: 590px;
+    isolation: isolate;
+  }
+  &__phone {
+    position: absolute;
+    width: 61%;
+    max-width: 280px;
+    &--back {
+      top: 24px;
+      left: 0;
+      transform: rotate(-12deg);
+    }
+    &--front {
+      top: 0;
+      right: 8px;
+      transform: rotate(9deg);
+    }
   }
   &__mascot {
-    width: 44%;
+    position: absolute;
+    bottom: 0;
+    right: -20px;
+    width: 48%;
     height: auto;
-    flex-shrink: 0;
+    z-index: 1;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.15));
   }
   &__speech {
-    position: relative;
+    position: absolute;
+    left: 0;
+    bottom: 16px;
+    max-width: 58%;
     padding: 16px;
-    border: 1.5px solid $ink;
-    border-radius: 20px 20px 20px 4px;
-    background: $lavender;
-    transform: rotate(-3deg);
+    margin: 0;
+    border-radius: 16px 16px 4px 16px;
+    background: $surface;
+    color: $ink;
+    transform: rotate(-4deg);
+    @include font(B3_KR_Rg);
     span {
       display: block;
-      margin-bottom: 6px;
-      @include font(B3_KR_Rg);
-    }
-    strong {
-      @include font(H6_KR_Sb);
-    }
-    p {
-      margin: 8px 0 0;
-      @include font(B3_KR_Rg);
+      margin-top: 6px;
     }
   }
   &__eyebrow {
@@ -160,7 +180,7 @@ p {
     color: $ink;
   }
   h1 {
-    @include font(D3_KR_Sb);
+    @include font(D6_KR_Sb);
     letter-spacing: -0.045em;
     line-height: 1.12;
     margin-bottom: 28px;
@@ -191,101 +211,25 @@ p {
       color: $muted;
     }
   }
-  &__preview {
-    background: map.get($ds-bg-color, 'white');
-    padding: 28px;
-    border: 2px solid $ink;
-    border-radius: 28px;
-    background: $surface;
-    box-shadow: 9px 10px 0 $lavender;
-    transform: rotate(2deg);
+  &__hero .home__lead,
+  &__hero .home__caption,
+  &__hero .home__stores small,
+  &__hero .home__preview-note {
+    color: map.get($ds-font-color, '01-white');
   }
-  &__preview-top {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    justify-content: space-between;
-    font-weight: 600;
-    padding-bottom: 20px;
-    border-bottom: 1px solid $line;
-  }
-  &__preview-wordmark {
-    display: block;
-    width: 136px;
-    height: auto;
-  }
-  &__preview-icon {
-    display: block;
-    width: 56px;
-    height: 56px;
-  }
-  &__preview-label {
-    margin: 24px 0 8px;
-    @include font(C1_KR_Rg);
-    color: $muted;
-  }
-  &__preview h2 {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-    @include font(H4_KR_Sb);
-    span {
-      border-radius: 20px;
-      background: $surface;
-      padding: 3px 12px;
-      @include font(C2_KR_Rg);
-    }
-  }
-  &__sample {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid $line;
-    @include font(T5_KR_Rg);
-    span {
-      @include font(H5_KR_Sb);
-    }
-    small {
-      margin-left: auto;
-      @include font(C3_KR_Rg);
-    }
-    &--done {
-      color: $muted;
-    }
-  }
-  &__sample-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  &__notification {
-    display: flex;
-    gap: 14px;
-    background: map.get($ds-bg-color, 'white');
-    border: 1.5px solid $ink;
-    border-radius: 16px;
-    padding: 18px;
-    margin-top: 24px;
-    align-items: center;
-    img {
-      flex-shrink: 0;
-      width: 48px;
-      height: auto;
-    }
-    p {
-      @include font(C2_KR_Rg);
-      margin: 4px 0 0;
-    }
-  }
-  &__preview-note {
-    margin: 12px 0 0;
+  &__hero .home__preview-note {
+    margin: 24px 0 0;
     text-align: center;
   }
+  &__hero .app-button {
+    background: map.get($ds-bg-color, 'white');
+    color: $brand;
+  }
+  &__hero :where(a, button):focus-visible {
+    outline-color: $surface;
+  }
   &__section {
-    border-top: 1px solid $line;
-    padding: 72px 0;
+    padding: 64px 0;
     h2 {
       @include font(H3_KR_Sb);
       margin-bottom: 32px;
@@ -308,7 +252,7 @@ p {
     display: flex;
     flex-direction: column;
     padding: 24px;
-    border: 1.5px solid $ink;
+    border: 1px solid map.get($ds-line-color, 'regular');
     border-radius: 24px;
     background: map.get($ds-bg-color, 'white');
     h3 {
@@ -328,25 +272,13 @@ p {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: 16px;
     margin: 20px 0 24px;
-    padding: 16px 8px;
+    padding: 24px 12px;
     border-radius: 16px;
-    background: $mint;
-    img {
-      width: 136px;
-      height: auto;
-    }
-  }
-  &__guide-step:nth-child(2) &__guide-scene {
-    background: $lavender;
-    img {
-      transform: rotate(9deg);
-    }
-  }
-  &__guide-step:nth-child(3) &__guide-scene {
-    background: $surface;
-    img {
-      transform: rotate(-5deg);
+    background: #f3edff;
+    .phone-mockup {
+      max-width: 200px;
     }
   }
   &__guide-example {
@@ -489,7 +421,6 @@ p {
   &__closing {
     padding: 50px 24px;
     background: $mint;
-    border: 2px solid $ink;
     border-radius: 24px;
     text-align: center;
     h2 {
@@ -504,12 +435,9 @@ p {
   }
   &__hero-copy .app-button,
   &__closing .app-button {
-    border: 2px solid $ink;
-    border-radius: 16px;
-    box-shadow: 4px 4px 0 $ink;
+    border-radius: 12px;
     &:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 $ink;
+      transform: translateY(2px);
     }
   }
   &__footer-logo {
@@ -535,6 +463,17 @@ p {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1050px) {
+  .home__hero {
+    grid-template-columns: 1fr;
+  }
+  .home__hero-visual {
+    width: 480px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: $ds-breakpoint-mo) {
   .home {
     padding: 0 20px;
@@ -554,13 +493,12 @@ p {
     &__hero {
       grid-template-columns: 1fr;
       gap: 44px;
-      padding: 56px 0;
+      padding: 40px 24px;
+      margin: 20px -8px 32px;
+      border-radius: 24px;
     }
-    &__preview {
-      max-width: 430px;
-      width: calc(100% - 12px);
-      margin: 0 auto;
-      transform: none;
+    h1 {
+      @include font(D3_KR_Sb);
     }
     &__examples,
     &__guide,
@@ -568,9 +506,16 @@ p {
       grid-template-columns: 1fr;
       gap: 32px;
     }
-    &__mascot-welcome {
-      max-width: 430px;
-      margin: 0 auto 24px;
+    &__phone-stage {
+      min-height: 440px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+    &__phone {
+      max-width: 200px;
+    }
+    &__mascot {
+      right: -8px;
     }
     &__guide-scene {
       margin-top: 16px;
@@ -583,16 +528,6 @@ p {
     }
     &__section {
       padding: 48px 0;
-    }
-    &__hero-copy .app-button,
-    &__closing .app-button {
-      border: 2px solid $ink;
-      border-radius: 16px;
-      box-shadow: 4px 4px 0 $ink;
-      &:active {
-        transform: translate(2px, 2px);
-        box-shadow: 2px 2px 0 $ink;
-      }
     }
     &__footer {
       gap: 12px;
@@ -616,7 +551,6 @@ p {
     outline-color: Highlight;
   }
   .home__guide-step,
-  .home__preview,
   .home__example,
   .home__closing {
     border-color: CanvasText;

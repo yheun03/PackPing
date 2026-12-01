@@ -1,6 +1,66 @@
 <script setup lang="ts">
 import AppButton from '~/components/AppButton/AppButton.vue';
+import PhoneMockup from '~/components/PhoneMockup/PhoneMockup.vue';
+import { screenshots } from '~/config/screenshots';
 import { links } from '~/config/links';
+import type { gsap as Gsap } from 'gsap';
+
+const page = ref<HTMLElement | null>(null);
+let stopAnimations = () => {};
+
+onMounted(() => {
+  // 본문은 처음부터 표시합니다. 동작 줄이기를 켠 경우 GSAP도 받지 않습니다.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let disposed = false;
+  let idleId: number | undefined;
+  let timerId: number | undefined;
+  let motion: ReturnType<typeof Gsap.matchMedia> | undefined;
+  const animate = async () => {
+    if (disposed) return;
+    try {
+      const { gsap } = await import('gsap');
+      if (disposed || !page.value) return;
+      motion = gsap.matchMedia();
+      motion.add('(prefers-reduced-motion: no-preference)', (context) => {
+        gsap.from('.home__hero-visual', { y: 24, duration: 0.8, ease: 'power2.out', clearProps: 'transform' });
+        gsap.from('.home__mascot', { y: 28, rotation: -5, duration: 1, ease: 'back.out(1.3)', clearProps: 'transform' });
+
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            context.add(() => {
+              gsap.from(entry.target, { y: 24, duration: 0.65, ease: 'power2.out', clearProps: 'transform' });
+            });
+            observer.unobserve(entry.target);
+          }
+        }, { threshold: 0.15 });
+        page.value?.querySelectorAll('.home__guide-step, .home__example, .home__closing').forEach((element) => observer.observe(element));
+        return () => observer.disconnect();
+      }, page.value);
+    } catch {
+      // 애니메이션 파일을 받지 못해도 본문은 그대로 이용할 수 있습니다.
+    }
+  };
+  const schedule = () => {
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(() => { void animate(); }, { timeout: 2000 });
+    } else {
+      timerId = window.setTimeout(() => { void animate(); }, 200);
+    }
+  };
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
+
+  stopAnimations = () => {
+    disposed = true;
+    window.removeEventListener('load', schedule);
+    if (idleId !== undefined) window.cancelIdleCallback(idleId);
+    if (timerId !== undefined) window.clearTimeout(timerId);
+    motion?.revert();
+  };
+});
+onBeforeUnmount(() => stopAnimations());
 
 const baseURL = useRuntimeConfig().app.baseURL;
 const brand = {
@@ -9,6 +69,7 @@ const brand = {
   mascot: `${baseURL}brand/chaenggimi.svg`,
 };
 
+
 const guideSteps = [
   {
     title: '어디서 챙길까요?',
@@ -16,6 +77,7 @@ const guideSteps = [
     tip: '처음이라면 집부터 등록해봐요.',
     label: '장소 등록',
     example: '집',
+    screen: screenshots.place,
   },
   {
     title: '무엇을 챙길까요?',
@@ -23,16 +85,22 @@ const guideSteps = [
     tip: '물건뿐 아니라 할 일도 적을 수 있어요.',
     label: '물건과 할 일 추가',
     example: '사원증 챙기기 / 창문 닫기',
+    screen: screenshots.home,
   },
   {
     title: '챙겼다면 체크!',
-    text: '챙긴 물건과 끝낸 할 일을 눌러 완료해요. 잘못 체크했다면 다시 눌러 취소할 수 있어요. 남은 목록을 확인하고 가볍게 나가요.',
+    text: '챙긴 물건과 끝낸 할 일을 눌러 완료해요. 잘못 체크했다면 완료 목록을 펼쳐 취소할 수 있어요. 남은 목록을 확인하고 가볍게 나가요.',
     tip: '모바일에서는 장소 이탈 알림도 켜보세요.',
     label: '완료 체크',
     example: '사원증 챙겼어요!',
+    screen: screenshots.checklist,
   },
 ];
 const questions = [
+  {
+    title: 'PackPing은 어떤 앱인가요?',
+    text: 'PackPing은 장소마다 챙길 물건과 해야 할 일을 적고, 외출 전에 확인하는 체크리스트 앱이에요. 로그인 없이 웹에서 시작할 수 있고, 모바일 앱은 출시 준비 중이에요.',
+  },
   {
     title: '웹에서도 챙김이가 알림을 보내주나요?',
     text: '웹에서는 직접 목록을 확인하고 체크해요. 장소 이탈 알림은 모바일 앱에서 위치와 알림 권한을 켜야 사용할 수 있어요. 모바일 앱은 출시 준비 중이에요.',
@@ -77,7 +145,7 @@ const features = [
   },
   {
     name: '위젯에서 확인과 완료',
-    ios: '홈 화면 최대 8개, 잠금화면 2개',
+    ios: '홈 화면 최대 6개, 잠금화면 대표 항목 1개',
     android: '홈 화면에서 전체 목록 스크롤',
     web: '미지원',
   },
@@ -91,12 +159,6 @@ const features = [
 const stores = [
   { name: 'App Store', url: links.appStore },
   { name: 'Google Play', url: links.googlePlay },
-];
-const previewItems = [
-  { name: '노트북', done: true },
-  { name: '사원증', done: false },
-  { name: '충전기', done: false },
-  { name: '에어팟', done: false },
 ];
 const privacy = [
   {
@@ -112,10 +174,11 @@ const privacy = [
     text: '앱의 모든 데이터 삭제를 누르면 준비물과 장소를 지우고 위치 감시를 해제해요. 웹은 브라우저의 사이트 데이터 삭제로도 지울 수 있어요. 브라우저 데이터 삭제나 앱 삭제 시 복구할 수 없어요.',
   },
 ];
+
 </script>
 
 <template>
-  <div class="home">
+  <div ref="page" class="home">
     <a class="home__skip" href="#top">본문 바로가기</a>
     <header class="home__header">
       <a class="home__brand" href="#top" aria-label="PackPing 처음으로">
@@ -123,17 +186,17 @@ const privacy = [
       </a>
       <nav class="home__nav" aria-label="메인 메뉴">
         <a href="#how">챙김이 가이드</a><a href="#platforms">지원 기능</a
-        ><a href="#privacy">개인정보</a>
+        ><a href="#privacy">개인정보</a><a href="#faq">자주 묻는 질문</a>
       </nav>
     </header>
     <main id="top" tabindex="-1">
       <section class="home__hero" aria-labelledby="hero-title">
         <div class="home__hero-copy">
           <p class="home__eyebrow">챙김이와 함께, 가벼운 외출의 시작</p>
-          <h1 id="hero-title">나가기 전에,<br />챙겼어요?</h1>
+          <h1 id="hero-title">가볍게 나가요.<br />챙김이와 함께.</h1>
           <p class="home__lead">
-            물건도, 할 일도 잊지 않도록. PackPing에 미리 적고
-            챙김이와 하나씩 확인해요.
+            PackPing은 장소마다 챙길 물건과 할 일을 적고,
+            외출 전에 확인하는 체크리스트 앱이에요.
           </p>
           <AppButton
             :href="links.webApp"
@@ -158,51 +221,17 @@ const privacy = [
           </div>
         </div>
         <div class="home__hero-visual">
-          <div class="home__mascot-welcome">
-            <img class="home__mascot" :src="brand.mascot" width="415" height="400" alt="보라색 가방을 멘 챙김이" />
-            <div class="home__speech">
-              <span>너의 외출 준비 친구</span>
-              <strong>안녕, 나는 챙김이!</strong>
-              <p>가방은 가볍게,<br />빠뜨린 건 없게. 같이 챙겨볼까?</p>
+          <div class="home__phone-stage">
+            <div class="home__phone home__phone--back">
+              <PhoneMockup v-bind="screenshots.place" eager />
             </div>
+            <div class="home__phone home__phone--front">
+              <PhoneMockup v-bind="screenshots.home" eager />
+            </div>
+            <img class="home__mascot" :src="brand.mascot" width="415" height="400" alt="보라색 가방을 멘 외출 준비 친구 챙김이" decoding="async" />
+            <p class="home__speech"><strong>챙길 건 내가 기억할게!</strong><span>너는 가볍게 나가요.</span></p>
           </div>
-          <div
-            class="home__preview"
-            role="group"
-            aria-labelledby="preview-title"
-            aria-describedby="preview-note"
-          >
-            <div class="home__preview-top">
-              <img class="home__preview-wordmark" :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
-              <img class="home__preview-icon" :src="brand.icon" width="512" height="512" alt="" />
-            </div>
-            <p class="home__preview-label">내일 아침, 가볍게 나가요</p>
-            <h2 id="preview-title">집 <span>3개 남음</span></h2>
-            <ul class="home__sample-list" aria-label="준비물 예시">
-            <li
-              v-for="item in previewItems"
-              :key="item.name"
-              class="home__sample"
-              :class="{ 'home__sample--done': item.done }"
-            >
-              <span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
-              <s v-if="item.done">{{ item.name }}</s><strong v-else>{{
-                item.name
-              }}</strong>
-              <small>{{ item.done ? '챙겼어요' : '챙길 차례' }}</small>
-            </li>
-            </ul>
-            <div class="home__notification">
-              <img :src="brand.mascot" width="415" height="400" alt="" />
-              <div>
-                <strong>사원증 챙겼어요?</strong>
-                <p>집을 떠나기 전, 한 번 더 확인해요.</p>
-              </div>
-            </div>
-            <p id="preview-note" class="home__preview-note">
-              홈 화면 목록과 모바일 위치 알림 사용 예시
-            </p>
-          </div>
+          <p class="home__preview-note">앱 화면 캡처가 들어갈 예시 영역이에요. 모바일 앱은 출시 준비 중이에요.</p>
         </div>
       </section>
       <section id="how" class="home__section" aria-labelledby="how-title">
@@ -210,10 +239,10 @@ const privacy = [
         <h2 id="how-title">세 번의 작은 준비면 충분해요.</h2>
         <p class="home__section-lead">처음 켰다면 이렇게 시작해요. 챙김이가 차근차근 알려줄게요.</p>
         <ol class="home__guide">
-          <li v-for="(step, index) in guideSteps" :key="step.title" class="home__guide-step">
+          <li v-for="(step, index) in guideSteps" :id="`guide-step-${index + 1}`" :key="step.title" class="home__guide-step">
             <span class="home__guide-label">STEP {{ index + 1 }} / {{ step.label }}</span>
             <div class="home__guide-scene">
-              <img :src="brand.mascot" width="415" height="400" alt="" loading="lazy" />
+              <PhoneMockup v-bind="step.screen" />
               <span class="home__guide-example">{{ step.example }}</span>
             </div>
             <h3>{{ step.title }}</h3>

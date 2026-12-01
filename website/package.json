@@ -7,9 +7,13 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "brand:generate": "node ../scripts/generate_brand_assets.mjs"
+    "brand:generate": "node ../scripts/generate_brand_assets.mjs",
+    "predev": "node scripts/prepare-assets.mjs",
+    "pregenerate": "node scripts/prepare-assets.mjs",
+    "assets:prepare": "node scripts/prepare-assets.mjs"
   },
   "dependencies": {
+    "gsap": "^3.15.1",
     "nuxt": "^3.14.0",
     "vue": "^3.5.0",
     "vue-router": "^4.4.0"
@@ -17,6 +21,8 @@
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
     "pngjs": "7.0.0",
-    "sass": "^1.80.0"
+    "sass": "^1.80.0",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.9.0"
   }
 }
