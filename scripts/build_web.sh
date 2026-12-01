@@ -4,6 +4,7 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FLUTTER_BIN="${FLUTTER_BIN:-flutter}"
 cd "$PROJECT_ROOT/website"
 npm ci
+npm run brand:generate
 npm run generate
 cd "$PROJECT_ROOT/apps/pack_ping"
 "$FLUTTER_BIN" pub get

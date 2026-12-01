@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">PackPing 캐릭터 로고</title>
+  <desc id="logo-desc">하늘색 바탕 위 보라색 크로스백을 멘 크림색 캐릭터</desc>
+  <defs>
+    <linearGradient id="logo-blue" x1="76" y1="0" x2="420" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69C9FF"/><stop offset="0.55" stop-color="#28B1FF"/><stop offset="1" stop-color="#0796FA"/>
+    </linearGradient>
+    <linearGradient id="logo-cream" x1="184" y1="111" x2="339" y2="412" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFCF5"/><stop offset="0.57" stop-color="#FFF7E9"/><stop offset="1" stop-color="#FFE6B9"/>
+    </linearGradient>
+    <linearGradient id="logo-foot" x1="0" y1="375" x2="0" y2="445" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE6BA"/><stop offset="1" stop-color="#FFF6E5"/>
+    </linearGradient>
+    <linearGradient id="logo-strap" x1="153" y1="351" x2="378" y2="253" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7824E8"/><stop offset="0.6" stop-color="#952AFF"/><stop offset="1" stop-color="#B342FF"/>
+    </linearGradient>
+    <linearGradient id="logo-bag" x1="112" y1="305" x2="216" y2="405" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A832FF"/><stop offset="0.55" stop-color="#9022EF"/><stop offset="1" stop-color="#7317D5"/>
+    </linearGradient>
+    <linearGradient id="logo-flap" x1="117" y1="302" x2="178" y2="352" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BB4FFF"/><stop offset="1" stop-color="#A139F2"/>
+    </linearGradient>
+    <path id="logo-body-shape" d="M192 100H337C388 100 416 126 416 175V318C416 366 392 392 344 392H193C145 392 116 367 116 322V176C116 127 144 100 192 100Z"/>
+    <clipPath id="logo-body-clip"><use href="#logo-body-shape"/></clipPath>
+  </defs>
+  <g id="app-tile">
+    <rect width="512" height="512" rx="112" fill="url(#logo-blue)"/>
+    <path d="M112 3H400C459 3 506 48 509 106C505 50 459 8 400 8H112C53 8 7 50 3 106C6 48 53 3 112 3Z" fill="#FFFFFF" opacity="0.16"/>
+  </g>
+  <g id="mascot" transform="rotate(-9 256 264)">
+    <ellipse id="ground-shadow" cx="268" cy="433" rx="120" ry="10" fill="#087AC3" opacity="0.11"/>
+    <g id="feet" fill="url(#logo-foot)">
+      <path id="left-foot" d="M166 366H224V404C224 425 215 437 195 437C175 437 166 425 166 404Z"/>
+      <path id="right-foot" d="M298 365H356V404C356 425 347 437 327 437C307 437 298 425 298 404Z"/>
+    </g>
+    <use href="#logo-body-shape" transform="translate(2 4)" fill="#147DC8" opacity="0.08"/>
+    <use id="body" href="#logo-body-shape" fill="url(#logo-cream)"/>
+    <g id="face" fill="#292A35">
+      <path id="left-eye" d="M229 203C220 203 216 210 216 223C216 237 220 243 229 243C238 243 242 237 242 223C242 210 238 203 229 203Z"/>
+      <path id="right-eye" d="M308 201C299 201 295 208 295 221C295 235 299 241 308 241C317 241 321 235 321 221C321 208 317 201 308 201Z"/>
+    </g>
+    <g id="crossbody-strap" clip-path="url(#logo-body-clip)">
+      <path d="M103 343C202 342 320 300 435 220L441 259C326 342 206 383 105 382Z" fill="#D9AC71" opacity="0.16" transform="translate(0 5)"/>
+      <path d="M103 337C202 336 320 294 435 214L441 249C326 332 206 373 105 372Z" fill="url(#logo-strap)"/>
+      <path d="M109 339C211 337 320 292 434 217" fill="none" stroke="#C366FF" stroke-width="3" opacity="0.3"/>
+    </g>
+    <g id="crossbody-bag">
+      <path d="M130 307H181C207 307 220 322 220 347V380C220 405 207 417 184 417H134C109 417 96 404 96 380V345C96 320 108 307 130 307Z" fill="#482288" opacity="0.12" transform="translate(3 4)"/>
+      <path id="bag-body" d="M130 302H181C207 302 220 317 220 342V375C220 400 207 412 184 412H134C109 412 96 399 96 375V340C96 315 108 302 130 302Z" fill="url(#logo-bag)"/>
+      <path id="bag-flap" d="M130 302H175C193 302 202 309 202 323V332C202 345 193 351 177 351H121C105 351 96 345 96 333V330C96 312 108 302 130 302Z" fill="url(#logo-flap)"/>
+    </g>
+  </g>
+</svg>
