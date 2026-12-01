@@ -1,6 +1,16 @@
 name: Publish PackPing Pages
+run-name: PackPing Pages ${{ inputs.deployment_id || github.run_id }}
 on:
   workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: 배포 요청 구분 값, 직접 실행할 때는 비워두세요
+        required: false
+        type: string
+      revision:
+        description: 빌드할 커밋 SHA, 비워두면 선택한 브랜치 사용
+        required: false
+        type: string
 permissions:
   contents: read
   pages: write
@@ -13,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
