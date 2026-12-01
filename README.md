@@ -193,16 +193,46 @@ Android 테스트는 **개발용 에뮬레이터에서만** 실행하세요. 테
 - `/PackPing/`: Nuxt 정적 소개 홈페이지
 - `/PackPing/app/`: Flutter 웹 앱
 
+배포는 저장소 루트에서 실행합니다. GitHub Actions가 Nuxt와 Flutter를 함께 빌드하고 배포하며, 명령은 배포 성공 또는 실패가 확인될 때까지 진행 상황을 표시합니다. 로컬에는 Node.js, Git, GitHub CLI가 필요하고 Flutter SDK는 없어도 됩니다.
+
+최초 한 번 설정합니다.
+
 ```sh
-bash scripts/build_web.sh
-python3 scripts/preview_web.py
+# macOS에서 GitHub CLI가 없는 경우
+brew install gh
+gh auth login
+```
+
+GitHub 저장소의 Settings > Pages > Source를 **GitHub Actions**로 선택합니다. `.github/workflows/pages.yml`을 포함한 변경을 GitHub의 기본 브랜치 `main`에 먼저 반영해야 합니다. 계정에는 저장소의 Actions 실행 권한이 필요합니다.
+
+이후 변경을 커밋하고 `origin/main`에 push한 다음 루트에서 실행합니다.
+
+```sh
+npm run deploy
+```
+
+커밋하지 않은 변경, main 이외의 브랜치, 로컬과 GitHub main의 커밋 차이가 있으면 배포 전에 중단합니다. 자동 커밋과 push는 하지 않습니다. 요청 시점의 커밋으로 빌드하며, 동시에 다른 배포 요청이 있어도 자신의 요청만 추적합니다. 배포 완료 메시지 뒤에 홈페이지와 웹 앱 주소가 표시됩니다. GitHub 환경 보호 규칙으로 승인이 필요하면 Actions 화면에서 승인해야 합니다.
+
+외부 배포 없이 로그인, 원격 커밋과 Pages 설정만 확인하려면 다음을 사용합니다.
+
+```sh
+npm run deploy -- --check
+```
+
+현재 작업에서 외부 배포는 실행하지 않았습니다. 위 `npm run deploy`는 실제 공개 사이트를 갱신하는 명령입니다. GitHub Actions 화면의 `Publish PackPing Pages`에서 직접 실행하는 방법도 유지합니다. 자동 push 배포는 설정하지 않았습니다.
+
+로컬에서 배포 결과를 미리 확인하려면 Flutter SDK와 Python 3도 준비한 뒤 다음을 실행합니다.
+
+```sh
+npm run build:web
+npm run preview:web
 # http://127.0.0.1:4173/PackPing/
 # http://127.0.0.1:4173/PackPing/app/
 ```
 
 스크립트는 Nuxt와 Flutter를 각각 빌드하고 `dist/`에 합칩니다. Flutter는 `--base-href /PackPing/app/`을 사용합니다. 홈페이지 자산은 `_nuxt/`, 앱 자산은 `app/` 안에 있어 경로가 겹치지 않습니다. 기존 Nuxt 결과에 `app/`이 있거나 Flutter base href가 다르면 합치기를 중단합니다. 홈페이지의 웹 앱 버튼은 일반 링크이며 Flutter를 미리 로드하지 않습니다.
 
-GitHub Pages 설정에서 Source를 GitHub Actions로 선택하고, `Publish PackPing Pages` 워크플로를 수동 실행합니다. 자동 push 배포는 설정하지 않았습니다. `dist/`의 내용이 프로젝트 사이트의 루트이며 `PackPing/` 폴더를 한 번 더 감싸면 안 됩니다. 실제 배포와 스토어 제출은 수행하지 않았습니다.
+`dist/`의 내용이 프로젝트 사이트의 루트이며 `PackPing/` 폴더를 한 번 더 감싸면 안 됩니다. 스토어 제출은 별도로 준비합니다.
 
 스토어 출시 후에는 `website/config/links.ts`의 `appStore`, `googlePlay`에 실제 주소를 입력합니다. 현재 값은 `null`이고 홈페이지에 출시 준비 중으로 표시합니다.
 
