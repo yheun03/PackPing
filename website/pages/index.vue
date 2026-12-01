@@ -6,8 +6,46 @@ const baseURL = useRuntimeConfig().app.baseURL;
 const brand = {
   wordmark: `${baseURL}brand/wordmark.svg`,
   icon: `${baseURL}brand/app-icon.svg`,
+  mascot: `${baseURL}brand/chaenggimi.svg`,
 };
 
+const guideSteps = [
+  {
+    title: '어디서 챙길까요?',
+    text: '집, 회사, 카페처럼 물건을 챙길 장소를 등록해요. 현재 위치나 주소로 찾을 수 있고, 장소 이름만 저장해도 괜찮아요.',
+    tip: '처음이라면 집부터 등록해봐요.',
+    label: '장소 등록',
+    example: '집',
+  },
+  {
+    title: '무엇을 챙길까요?',
+    text: '챙길 물건이나 할 일을 적고 장소를 골라요. 사원증 챙기기부터 창문 닫기까지, 나가기 전에 필요한 것을 모아두세요.',
+    tip: '물건뿐 아니라 할 일도 적을 수 있어요.',
+    label: '물건과 할 일 추가',
+    example: '사원증 챙기기 / 창문 닫기',
+  },
+  {
+    title: '챙겼다면 체크!',
+    text: '챙긴 물건과 끝낸 할 일을 눌러 완료해요. 잘못 체크했다면 다시 눌러 취소할 수 있어요. 남은 목록을 확인하고 가볍게 나가요.',
+    tip: '모바일에서는 장소 이탈 알림도 켜보세요.',
+    label: '완료 체크',
+    example: '사원증 챙겼어요!',
+  },
+];
+const questions = [
+  {
+    title: '웹에서도 챙김이가 알림을 보내주나요?',
+    text: '웹에서는 직접 목록을 확인하고 체크해요. 장소 이탈 알림은 모바일 앱에서 위치와 알림 권한을 켜야 사용할 수 있어요. 모바일 앱은 출시 준비 중이에요.',
+  },
+  {
+    title: '위치 권한을 꼭 허용해야 하나요?',
+    text: '아니요. 장소 이름만 등록해서 목록을 정리할 수 있어요. 모바일에서 장소 이탈 알림을 쓰려면 위치와 알림 권한이 필요하며, 감지 시점은 기기 상태에 따라 늦어질 수 있어요.',
+  },
+  {
+    title: '다른 기기에서도 같은 목록을 볼 수 있나요?',
+    text: '목록은 모바일에서는 해당 기기에, 웹에서는 해당 브라우저에 저장돼요. 기기 간 자동 동기화는 지원하지 않아요. 앱이나 브라우저 데이터를 삭제하면 복구할 수 없으니 주의해주세요.',
+  },
+];
 const examples = [
   {
     number: '01',
@@ -83,18 +121,18 @@ const privacy = [
         <img :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
       </a>
       <nav class="home__nav" aria-label="메인 메뉴">
-        <a href="#how">사용 방법</a><a href="#platforms">지원 기능</a
+        <a href="#how">챙김이 가이드</a><a href="#platforms">지원 기능</a
         ><a href="#privacy">개인정보</a>
       </nav>
     </header>
     <main id="top">
       <section class="home__hero" aria-labelledby="hero-title">
         <div class="home__hero-copy">
-          <p class="home__eyebrow">가벼운 외출의 시작</p>
+          <p class="home__eyebrow">챙김이와 함께, 가벼운 외출의 시작</p>
           <h1 id="hero-title">나가기 전에,<br />챙겼어요?</h1>
           <p class="home__lead">
-            챙길 물건을 미리 적어두세요. 장소를 떠날 때 아직 체크하지 않은
-            물건을 알려드려요.
+            물건도, 할 일도 잊지 않도록. PackPing에 미리 적고
+            챙김이와 하나씩 확인해요.
           </p>
           <AppButton
             :href="links.webApp"
@@ -118,43 +156,73 @@ const privacy = [
             >
           </div>
         </div>
-        <div
-          class="home__preview"
-          aria-label="사용 예시: 사원증, 충전기, 에어팟 세 개가 남은 준비물 목록"
-        >
-          <div class="home__preview-top">
-            <img class="home__preview-wordmark" :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
-            <img class="home__preview-icon" :src="brand.icon" width="512" height="512" alt="보라색 가방을 멘 PackPing 캐릭터" />
-          </div>
-          <p class="home__preview-label">내일 아침, 가볍게 나가요</p>
-          <h2>집 <span>3개 남음</span></h2>
-          <div
-            v-for="item in previewItems"
-            :key="item.name"
-            class="home__sample"
-            :class="{ 'home__sample--done': item.done }"
-          >
-            <span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
-            <s v-if="item.done">{{ item.name }}</s><strong v-else>{{
-              item.name
-            }}</strong>
-            <small>{{ item.done ? '챙겼어요' : '챙길 차례' }}</small>
-          </div>
-          <div class="home__notification">
-            <span aria-hidden="true">↗</span>
-            <div>
-              <strong>사원증 챙겼어요?</strong>
-              <p>집을 떠나기 전, 한 번 더 확인해요.</p>
+        <div class="home__hero-visual">
+          <div class="home__mascot-welcome">
+            <img class="home__mascot" :src="brand.mascot" width="415" height="400" alt="보라색 가방을 멘 챙김이" />
+            <div class="home__speech">
+              <span>너의 외출 준비 친구</span>
+              <strong>안녕, 나는 챙김이!</strong>
+              <p>가방은 가볍게,<br />빠뜨린 건 없게. 같이 챙겨볼까?</p>
             </div>
           </div>
-          <p class="home__preview-note">
-            홈 화면 목록과 모바일 위치 알림 사용 예시
-          </p>
+          <div
+            class="home__preview"
+            aria-label="사용 예시: 사원증, 충전기, 에어팟 세 개가 남은 준비물 목록"
+          >
+            <div class="home__preview-top">
+              <img class="home__preview-wordmark" :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
+              <img class="home__preview-icon" :src="brand.icon" width="512" height="512" alt="보라색 가방을 멘 PackPing 캐릭터" />
+            </div>
+            <p class="home__preview-label">내일 아침, 가볍게 나가요</p>
+            <h2>집 <span>3개 남음</span></h2>
+            <div
+              v-for="item in previewItems"
+              :key="item.name"
+              class="home__sample"
+              :class="{ 'home__sample--done': item.done }"
+            >
+              <span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
+              <s v-if="item.done">{{ item.name }}</s><strong v-else>{{
+                item.name
+              }}</strong>
+              <small>{{ item.done ? '챙겼어요' : '챙길 차례' }}</small>
+            </div>
+            <div class="home__notification">
+              <img :src="brand.mascot" width="415" height="400" alt="" />
+              <div>
+                <strong>사원증 챙겼어요?</strong>
+                <p>집을 떠나기 전, 한 번 더 확인해요.</p>
+              </div>
+            </div>
+            <p class="home__preview-note">
+              홈 화면 목록과 모바일 위치 알림 사용 예시
+            </p>
+          </div>
         </div>
       </section>
       <section id="how" class="home__section" aria-labelledby="how-title">
-        <p class="home__eyebrow">적어두고, 챙기고, 체크해요</p>
-        <h2 id="how-title">어디서든, 놓고 오는 일 없도록.</h2>
+        <p class="home__eyebrow">챙김이의 첫 외출 가이드</p>
+        <h2 id="how-title">세 번의 작은 준비면 충분해요.</h2>
+        <p class="home__section-lead">처음 켰다면 이렇게 시작해요. 챙김이가 차근차근 알려줄게요.</p>
+        <ol class="home__guide">
+          <li v-for="(step, index) in guideSteps" :key="step.title" class="home__guide-step">
+            <span class="home__guide-label">STEP {{ index + 1 }} / {{ step.label }}</span>
+            <div class="home__guide-scene" aria-hidden="true">
+              <img :src="brand.mascot" width="415" height="400" alt="" loading="lazy" />
+              <span class="home__guide-example">{{ step.example }}</span>
+            </div>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+            <p class="home__guide-tip">챙김이 TIP <span>{{ step.tip }}</span></p>
+          </li>
+        </ol>
+        <p class="home__note">
+          장소 이탈 알림은 모바일 앱에서만 지원해요. 위치와 알림 권한이 필요하며, 감지 시점은 기기 상태에 따라 늦어질 수 있어요.
+        </p>
+      </section>
+      <section class="home__section" aria-labelledby="examples-title">
+        <p class="home__eyebrow">챙김이와 함께하는 하루</p>
+        <h2 id="examples-title">어디서든, 놓고 오는 일 없도록.</h2>
         <div class="home__examples">
           <article
             v-for="example in examples"
@@ -227,8 +295,26 @@ const privacy = [
           </article>
         </div>
       </section>
+      <section id="faq" class="home__section" aria-labelledby="faq-title">
+        <div class="home__faq-heading">
+          <img :src="brand.mascot" width="415" height="400" alt="" loading="lazy" />
+          <div>
+            <p class="home__eyebrow">챙김이에게 물어봐요</p>
+            <h2 id="faq-title">시작하기 전, 궁금한 것들.</h2>
+          </div>
+        </div>
+        <div class="home__faq">
+          <details v-for="question in questions" :key="question.title">
+            <summary>{{ question.title }}</summary>
+            <p>{{ question.text }}</p>
+          </details>
+        </div>
+      </section>
       <section class="home__closing">
+        <img class="home__closing-mascot" :src="brand.mascot" width="415" height="400" alt="외출 준비를 마친 챙김이" loading="lazy" />
+        <p class="home__eyebrow">챙김이, 외출 준비 완료!</p>
         <h2>다음 외출은 조금 더 가볍게.</h2>
+        <p>지금 챙길 것 하나만 적어볼까요?</p>
         <AppButton :href="links.webApp" variant="fill" tone="primary" size="xl"
           >웹에서 사용하기
           <template #iconRight
