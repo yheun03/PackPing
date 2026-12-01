@@ -72,18 +72,13 @@ p {
     border-bottom: 1px solid $line;
   }
   &__brand {
-    @include font(H5_KR_Sb);
-    font-weight: 600;
-    letter-spacing: -1px;
-    span {
-      display: inline-grid;
-      place-items: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: $brand;
-      color: white;
-      @include font(H6_KR_Sb);
+    display: block;
+    flex-shrink: 0;
+    width: 184px;
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
     }
   }
   &__nav {
@@ -154,10 +149,22 @@ p {
   }
   &__preview-top {
     display: flex;
+    align-items: center;
+    gap: 16px;
     justify-content: space-between;
     font-weight: 600;
     padding-bottom: 20px;
     border-bottom: 1px solid $line;
+  }
+  &__preview-wordmark {
+    display: block;
+    width: 136px;
+    height: auto;
+  }
+  &__preview-icon {
+    display: block;
+    width: 56px;
+    height: 56px;
   }
   &__preview-label {
     margin: 24px 0 8px;
@@ -316,6 +323,10 @@ p {
       box-shadow: 2px 2px 0 $ink;
     }
   }
+  &__footer-logo {
+    width: 128px;
+    height: auto;
+  }
   &__footer {
     display: flex;
     align-items: baseline;
@@ -344,8 +355,7 @@ p {
       justify-content: flex-end;
     }
     &__brand {
-      @include font(H6_KR_Sb);
-      white-space: nowrap;
+      width: 132px;
     }
     &__hero {
       grid-template-columns: 1fr;

@@ -2,6 +2,12 @@
 import AppButton from '~/components/AppButton/AppButton.vue';
 import { links } from '~/config/links';
 
+const baseURL = useRuntimeConfig().app.baseURL;
+const brand = {
+  wordmark: `${baseURL}brand/wordmark.svg`,
+  icon: `${baseURL}brand/app-icon.svg`,
+};
+
 const examples = [
   {
     number: '01',
@@ -73,9 +79,9 @@ const privacy = [
 <template>
   <div class="home">
     <header class="home__header">
-      <a class="home__brand" href="#top" aria-label="PackPing 처음으로"
-        ><span aria-hidden="true">✓</span> PackPing</a
-      >
+      <a class="home__brand" href="#top" aria-label="PackPing 처음으로">
+        <img :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
+      </a>
       <nav class="home__nav" aria-label="메인 메뉴">
         <a href="#how">사용 방법</a><a href="#platforms">지원 기능</a
         ><a href="#privacy">개인정보</a>
@@ -117,7 +123,8 @@ const privacy = [
           aria-label="사용 예시: 사원증, 충전기, 에어팟 세 개가 남은 준비물 목록"
         >
           <div class="home__preview-top">
-            <span>PackPing</span><span aria-hidden="true">↗</span>
+            <img class="home__preview-wordmark" :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
+            <img class="home__preview-icon" :src="brand.icon" width="512" height="512" alt="보라색 가방을 멘 PackPing 캐릭터" />
           </div>
           <p class="home__preview-label">내일 아침, 가볍게 나가요</p>
           <h2>집 <span>3개 남음</span></h2>
@@ -231,7 +238,7 @@ const privacy = [
       </section>
     </main>
     <footer class="home__footer">
-      <strong>PackPing</strong>
+      <img class="home__footer-logo" :src="brand.wordmark" width="1220" height="320" alt="PackPing" loading="lazy" />
       <p>나가기 전, 나를 위한 작은 확인.</p>
       <a href="#privacy">개인정보 안내</a>
     </footer>
