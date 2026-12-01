@@ -23,31 +23,63 @@ onMounted(() => {
       const { gsap } = await import('gsap');
       if (disposed || !page.value) return;
       motion = gsap.matchMedia();
-      motion.add('(prefers-reduced-motion: no-preference)', (context) => {
-        gsap.from('.home__hero-visual', { y: 24, duration: 0.8, ease: 'power2.out', clearProps: 'transform' });
-        gsap.from('.home__mascot', { y: 28, rotation: -5, duration: 1, ease: 'back.out(1.3)', clearProps: 'transform' });
+      motion.add(
+        '(prefers-reduced-motion: no-preference)',
+        (context) => {
+          gsap.from('.home__hero-visual', {
+            y: 24,
+            duration: 0.8,
+            ease: 'power2.out',
+            clearProps: 'transform',
+          });
+          gsap.from('.home__mascot', {
+            y: 28,
+            rotation: -5,
+            duration: 1,
+            ease: 'back.out(1.3)',
+            clearProps: 'transform',
+          });
 
-        const observer = new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            context.add(() => {
-              gsap.from(entry.target, { y: 24, duration: 0.65, ease: 'power2.out', clearProps: 'transform' });
-            });
-            observer.unobserve(entry.target);
-          }
-        }, { threshold: 0.15 });
-        page.value?.querySelectorAll('.home__guide-step, .home__example, .home__closing').forEach((element) => observer.observe(element));
-        return () => observer.disconnect();
-      }, page.value);
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                context.add(() => {
+                  gsap.from(entry.target, {
+                    y: 24,
+                    duration: 0.65,
+                    ease: 'power2.out',
+                    clearProps: 'transform',
+                  });
+                });
+                observer.unobserve(entry.target);
+              }
+            },
+            { threshold: 0.15 },
+          );
+          page.value
+            ?.querySelectorAll('.home__guide-step, .home__closing')
+            .forEach((element) => observer.observe(element));
+          return () => observer.disconnect();
+        },
+        page.value,
+      );
     } catch {
       // 애니메이션 파일을 받지 못해도 본문은 그대로 이용할 수 있습니다.
     }
   };
   const schedule = () => {
     if ('requestIdleCallback' in window) {
-      idleId = window.requestIdleCallback(() => { void animate(); }, { timeout: 2000 });
+      idleId = window.requestIdleCallback(
+        () => {
+          void animate();
+        },
+        { timeout: 2000 },
+      );
     } else {
-      timerId = window.setTimeout(() => { void animate(); }, 200);
+      timerId = window.setTimeout(() => {
+        void animate();
+      }, 200);
     }
   };
   if (document.readyState === 'complete') schedule();
@@ -93,26 +125,20 @@ useSeoMeta({
 const guideSteps = [
   {
     title: '어디서 챙길까요?',
-    text: '집, 회사, 카페처럼 물건을 챙길 장소를 등록해요. 현재 위치나 주소로 찾을 수 있고, 장소 이름만 저장해도 괜찮아요.',
-    tip: '처음이라면 집부터 등록해봐요.',
+    text: '집이나 카페처럼 장소를 정해요. 이름만 저장해도 괜찮아요.',
     label: '장소 등록',
-    example: '집',
     screen: screenshots.place,
   },
   {
     title: '무엇을 챙길까요?',
-    text: '챙길 물건이나 할 일을 적고 장소를 골라요. 사원증 챙기기부터 창문 닫기까지, 나가기 전에 필요한 것을 모아두세요.',
-    tip: '물건뿐 아니라 할 일도 적을 수 있어요.',
+    text: '사원증부터 창문 닫기까지, 챙길 물건과 할 일을 적어요.',
     label: '물건과 할 일 추가',
-    example: '사원증 챙기기 / 창문 닫기',
     screen: screenshots.home,
   },
   {
     title: '챙겼다면 체크!',
-    text: '챙긴 물건과 끝낸 할 일을 눌러 완료해요. 잘못 체크했다면 완료 목록을 펼쳐 취소할 수 있어요. 남은 목록을 확인하고 가볍게 나가요.',
-    tip: '모바일에서는 장소 이탈 알림도 켜보세요.',
+    text: '준비한 항목을 눌러 체크해요. 완료 목록에서 되돌릴 수 있어요.',
     label: '완료 체크',
-    example: '사원증 챙겼어요!',
     screen: screenshots.checklist,
   },
 ];
@@ -132,20 +158,6 @@ const questions = [
   {
     title: '다른 기기에서도 같은 목록을 볼 수 있나요?',
     text: '목록은 모바일에서는 해당 기기에, 웹에서는 해당 브라우저에 저장돼요. 기기 간 자동 동기화는 지원하지 않아요. 앱이나 브라우저 데이터를 삭제하면 복구할 수 없으니 주의해주세요.',
-  },
-];
-const examples = [
-  {
-    number: '01',
-    place: '집에서 사원증',
-    text: '전날 밤, 집에 노트북과 사원증을 적어두세요. 노트북만 체크하고 나왔다면 사원증을 다시 알려드려요.',
-    items: ['노트북', '사원증'],
-  },
-  {
-    number: '02',
-    place: '카페에서 충전기',
-    text: '잠깐 머무는 곳에서도 잊지 않게. 카페를 등록하고 충전기를 적어두면 나갈 때 한 번 더 확인할 수 있어요.',
-    items: ['충전기', '이어폰'],
   },
 ];
 const features = [
@@ -201,44 +213,77 @@ useHead({
     { rel: 'canonical', href: site.url },
     { rel: 'sitemap', type: 'application/xml', href: `${baseURL}sitemap.xml` },
   ],
-  script: [{
-    key: 'packping-structured-data',
-    type: 'application/ld+json',
-    innerHTML: JSON.stringify({
-      '@context': 'https://schema.org',
-      '@graph': [
-        { '@type': 'WebSite', '@id': `${site.url}#website`, name: site.name, url: site.url, inLanguage: 'ko' },
-        {
-          '@type': 'WebPage', '@id': `${site.url}#webpage`, name: site.title,
-          url: site.url, description: site.description, inLanguage: 'ko',
-          isPartOf: { '@id': `${site.url}#website` },
-          about: { '@id': `${site.url}#app` },
-          hasPart: [{ '@id': `${site.url}#faq` }, { '@id': `${site.url}#how` }],
-        },
-        {
-          '@type': 'WebApplication', '@id': `${site.url}#app`, name: site.name,
-          url: `${site.url}app/`, applicationCategory: 'ProductivityApplication',
-          operatingSystem: 'Web browser', inLanguage: 'ko',
-          description: questions[0].text,
-          featureList: ['장소별 물건과 할 일 관리', '완료와 완료 취소', '브라우저에 데이터 저장', '로그인 없이 사용'],
-        },
-        {
-          '@type': 'FAQPage', '@id': `${site.url}#faq`, inLanguage: 'ko',
-          mainEntity: questions.map((question) => ({
-            '@type': 'Question', name: question.title,
-            acceptedAnswer: { '@type': 'Answer', text: question.text },
-          })),
-        },
-        {
-          '@type': 'HowTo', '@id': `${site.url}#how`, name: 'PackPing 시작하는 방법',
-          inLanguage: 'ko', step: guideSteps.map((step, index) => ({
-            '@type': 'HowToStep', position: index + 1, name: step.title,
-            text: step.text, url: `${site.url}#guide-step-${index + 1}`,
-          })),
-        },
-      ],
-    }).replace(/</g, '\\u003c'),
-  }],
+  script: [
+    {
+      key: 'packping-structured-data',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            '@id': `${site.url}#website`,
+            name: site.name,
+            url: site.url,
+            inLanguage: 'ko',
+          },
+          {
+            '@type': 'WebPage',
+            '@id': `${site.url}#webpage`,
+            name: site.title,
+            url: site.url,
+            description: site.description,
+            inLanguage: 'ko',
+            isPartOf: { '@id': `${site.url}#website` },
+            about: { '@id': `${site.url}#app` },
+            hasPart: [
+              { '@id': `${site.url}#faq` },
+              { '@id': `${site.url}#how` },
+            ],
+          },
+          {
+            '@type': 'WebApplication',
+            '@id': `${site.url}#app`,
+            name: site.name,
+            url: `${site.url}app/`,
+            applicationCategory: 'ProductivityApplication',
+            operatingSystem: 'Web browser',
+            inLanguage: 'ko',
+            description: questions[0].text,
+            featureList: [
+              '장소별 물건과 할 일 관리',
+              '완료와 완료 취소',
+              '브라우저에 데이터 저장',
+              '로그인 없이 사용',
+            ],
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${site.url}#faq`,
+            inLanguage: 'ko',
+            mainEntity: questions.map((question) => ({
+              '@type': 'Question',
+              name: question.title,
+              acceptedAnswer: { '@type': 'Answer', text: question.text },
+            })),
+          },
+          {
+            '@type': 'HowTo',
+            '@id': `${site.url}#how`,
+            name: 'PackPing 시작하는 방법',
+            inLanguage: 'ko',
+            step: guideSteps.map((step, index) => ({
+              '@type': 'HowToStep',
+              position: index + 1,
+              name: step.title,
+              text: step.text,
+              url: `${site.url}#guide-step-${index + 1}`,
+            })),
+          },
+        ],
+      }).replace(/</g, '\\u003c'),
+    },
+  ],
 });
 </script>
 
@@ -257,12 +302,8 @@ useHead({
     <main id="top" tabindex="-1">
       <section class="home__hero" aria-labelledby="hero-title">
         <div class="home__hero-copy">
-          <p class="home__eyebrow">챙김이와 함께, 가벼운 외출의 시작</p>
-          <h1 id="hero-title">가볍게 나가요.<br />챙김이와 함께.</h1>
-          <p class="home__lead">
-            PackPing은 장소마다 챙길 물건과 할 일을 적고,
-            외출 전에 확인하는 체크리스트 앱이에요.
-          </p>
+          <h1 id="hero-title">나가기 전에,<br /><span>챙겼어요?</span></h1>
+          <p class="home__lead">챙길 물건과 할 일을 적고, 하나씩 체크하세요.</p>
           <AppButton
             :href="links.webApp"
             variant="fill"
@@ -273,9 +314,7 @@ useHead({
               ><span aria-hidden="true">↗</span></template
             ></AppButton
           >
-          <p class="home__caption">
-            설치 없이 시작하세요. 이 브라우저에만 저장돼요.
-          </p>
+          <p class="home__caption">로그인 없이, 이 브라우저에 저장돼요.</p>
           <div class="home__stores">
             <template v-for="store in stores" :key="store.name"
               ><a v-if="store.url" :href="store.url">{{ store.name }}</a
@@ -293,55 +332,40 @@ useHead({
             <div class="home__phone home__phone--front">
               <PhoneMockup v-bind="screenshots.home" eager />
             </div>
-            <img class="home__mascot" :src="brand.mascot" width="415" height="400" alt="보라색 가방을 멘 외출 준비 친구 챙김이" decoding="async" />
-            <p class="home__speech"><strong>챙길 건 내가 기억할게!</strong><span>너는 가볍게 나가요.</span></p>
+            <img
+              class="home__mascot"
+              :src="brand.mascot"
+              width="415"
+              height="400"
+              alt="보라색 가방을 멘 외출 준비 친구 챙김이"
+              decoding="async"
+            />
           </div>
-          <p class="home__preview-note">앱 화면 캡처가 들어갈 예시 영역이에요. 모바일 앱은 출시 준비 중이에요.</p>
+          <p class="home__preview-note">앱 화면 캡처 영역</p>
         </div>
       </section>
       <section id="how" class="home__section" aria-labelledby="how-title">
-        <p class="home__eyebrow">챙김이의 첫 외출 가이드</p>
-        <h2 id="how-title">세 번의 작은 준비면 충분해요.</h2>
-        <p class="home__section-lead">처음 켰다면 이렇게 시작해요. 챙김이가 차근차근 알려줄게요.</p>
+        <h2 id="how-title">이렇게 사용해요.</h2>
         <ol class="home__guide">
-          <li v-for="(step, index) in guideSteps" :id="`guide-step-${index + 1}`" :key="step.title" class="home__guide-step">
-            <span class="home__guide-label">STEP {{ index + 1 }} / {{ step.label }}</span>
+          <li
+            v-for="(step, index) in guideSteps"
+            :id="`guide-step-${index + 1}`"
+            :key="step.title"
+            class="home__guide-step"
+          >
             <div class="home__guide-scene">
               <PhoneMockup v-bind="step.screen" />
-              <span class="home__guide-example">{{ step.example }}</span>
             </div>
-            <h3>{{ step.title }}</h3>
+            <h3>
+              <span class="home__step-number">{{ index + 1 }}.</span>
+              {{ step.label }}
+            </h3>
             <p>{{ step.text }}</p>
-            <p class="home__guide-tip">챙김이 TIP <span>{{ step.tip }}</span></p>
           </li>
         </ol>
         <p class="home__note">
-          장소 이탈 알림은 모바일 앱에서만 지원해요. 위치와 알림 권한이 필요하며, 감지 시점은 기기 상태에 따라 늦어질 수 있어요.
-        </p>
-      </section>
-      <section class="home__section" aria-labelledby="examples-title">
-        <p class="home__eyebrow">챙김이와 함께하는 하루</p>
-        <h2 id="examples-title">어디서든, 놓고 오는 일 없도록.</h2>
-        <div class="home__examples">
-          <article
-            v-for="example in examples"
-            :key="example.number"
-            class="home__example"
-          >
-            <span class="home__number" aria-hidden="true">{{ example.number }}</span>
-            <h3>{{ example.place }}</h3>
-            <p>{{ example.text }}</p>
-            <ul>
-              <li v-for="item in example.items" :key="item">
-                <span aria-hidden="true">□</span> {{ item }}
-              </li>
-            </ul>
-          </article>
-        </div>
-        <p class="home__note">
-          웹에서는 직접 체크해요. 장소 이탈 알림은 모바일 앱에서 위치와 알림
-          권한을 켜야 사용할 수 있어요. 감지 시점은 기기 상태에 따라 늦어질 수
-          있어요.
+          장소 이탈 알림은 모바일 앱에서만 지원해요. 위치와 알림 권한이
+          필요하며, 감지 시점은 기기 상태에 따라 늦어질 수 있어요.
         </p>
       </section>
       <section
@@ -349,10 +373,18 @@ useHead({
         class="home__section"
         aria-labelledby="platforms-title"
       >
-        <p class="home__eyebrow">내가 쓰는 화면에서</p>
-        <h2 id="platforms-title">하나의 습관, 세 가지 시작.</h2>
-        <p id="platforms-hint" class="home__table-hint">작은 화면에서는 표를 좌우로 스크롤해 확인하세요. 키보드로는 표에 초점을 맞춘 뒤 방향키를 사용하세요.</p>
-        <div class="home__table-wrap" role="region" aria-labelledby="platforms-title" aria-describedby="platforms-hint" tabindex="0">
+        <h2 id="platforms-title">지원 기능</h2>
+        <p id="platforms-hint" class="home__sr-only">
+          작은 화면에서는 표를 좌우로 스크롤해 확인하세요. 키보드로는 표에
+          초점을 맞춘 뒤 방향키를 사용하세요.
+        </p>
+        <div
+          class="home__table-wrap"
+          role="region"
+          aria-labelledby="platforms-title"
+          aria-describedby="platforms-hint"
+          tabindex="0"
+        >
           <table class="home__table">
             <caption>
               PackPing 플랫폼별 지원 기능
@@ -376,8 +408,7 @@ useHead({
           </table>
         </div>
         <p class="home__note">
-          모바일 앱은 출시 준비 중이며 실기기 검증이 필요해요. Android 위젯은 홈
-          화면에서 사용해요. 알림과 잠금화면 표시 내용은 기기 권한과 설정에 따라
+          모바일 앱은 출시 준비 중이에요. 위젯과 알림은 기기 권한과 설정에 따라
           달라요.
         </p>
       </section>
@@ -386,23 +417,16 @@ useHead({
         class="home__section"
         aria-labelledby="privacy-title"
       >
-        <p class="home__eyebrow">내 물건과 내 정보</p>
-        <h2 id="privacy-title">필요한 만큼만, 내 손 안에.</h2>
+        <h2 id="privacy-title">개인정보 안내</h2>
         <div class="home__privacy">
-          <article v-for="notice in privacy" :key="notice.title">
-            <h3>{{ notice.title }}</h3>
+          <details v-for="notice in privacy" :key="notice.title">
+            <summary>{{ notice.title }}</summary>
             <p>{{ notice.text }}</p>
-          </article>
+          </details>
         </div>
       </section>
       <section id="faq" class="home__section" aria-labelledby="faq-title">
-        <div class="home__faq-heading">
-          <img :src="brand.mascot" width="415" height="400" alt="" loading="lazy" />
-          <div>
-            <p class="home__eyebrow">챙김이에게 물어봐요</p>
-            <h2 id="faq-title">시작하기 전, 궁금한 것들.</h2>
-          </div>
-        </div>
+        <h2 id="faq-title">자주 묻는 질문</h2>
         <div class="home__faq">
           <details v-for="question in questions" :key="question.title">
             <summary>{{ question.title }}</summary>
@@ -411,10 +435,15 @@ useHead({
         </div>
       </section>
       <section class="home__closing">
-        <img class="home__closing-mascot" :src="brand.mascot" width="415" height="400" alt="외출 준비를 마친 챙김이" loading="lazy" />
-        <p class="home__eyebrow">챙김이, 외출 준비 완료!</p>
-        <h2>다음 외출은 조금 더 가볍게.</h2>
-        <p>지금 챙길 것 하나만 적어볼까요?</p>
+        <img
+          class="home__closing-mascot"
+          :src="brand.mascot"
+          width="415"
+          height="400"
+          alt="외출 준비를 마친 챙김이"
+          loading="lazy"
+        />
+        <h2>이제, 챙기러 갈까요?</h2>
         <AppButton :href="links.webApp" variant="fill" tone="primary" size="xl"
           >웹에서 사용하기
           <template #iconRight
@@ -424,7 +453,14 @@ useHead({
       </section>
     </main>
     <footer class="home__footer">
-      <img class="home__footer-logo" :src="brand.wordmark" width="1220" height="320" alt="PackPing" loading="lazy" />
+      <img
+        class="home__footer-logo"
+        :src="brand.wordmark"
+        width="1220"
+        height="320"
+        alt="PackPing"
+        loading="lazy"
+      />
       <p>나가기 전, 나를 위한 작은 확인.</p>
       <a href="#privacy">개인정보 안내</a>
     </footer>

@@ -25,9 +25,8 @@ for (const weight of ['Regular', 'SemiBold']) {
 const wordmark = (await read('public/brand/wordmark.svg')).toString('base64');
 const mascot = (await read('public/brand/chaenggimi.svg')).toString('base64');
 const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-  <rect width="1200" height="630" fill="#6100FF"/>
-  <circle cx="1020" cy="520" r="330" fill="#4821AE"/>
-  <rect x="64" y="212" width="640" height="206" rx="32" fill="#FFFFFF"/>
+  <rect width="1200" height="630" fill="#F8F5EE"/>
+  <circle cx="1020" cy="520" r="330" fill="#E8DBFF"/>
   <image href="data:image/svg+xml;base64,${wordmark}" x="104" y="242" width="560" height="147"/>
   <image href="data:image/svg+xml;base64,${mascot}" x="736" y="92" width="420" height="405"/>
 </svg>`;

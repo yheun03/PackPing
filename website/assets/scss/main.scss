@@ -6,13 +6,11 @@
 @use 'phone-mockup';
 
 $ink: #20221f;
-$paper: #ffffff;
-$mint: #bdeedc;
-$lavender: #e8dbff;
+$paper: #f8f5ee;
 $brand: map.get($ds-brand, 'main');
-$line: $ink;
+$line: #d7d4cb;
 $muted: map.get($ds-font-color, '03-gray');
-$surface: #feea77;
+$yellow: #feea77;
 
 @font-face {
   font-family: Pretendard;
@@ -26,7 +24,6 @@ $surface: #feea77;
   font-display: swap;
   src: url('../fonts/Pretendard-SemiBold.landing.woff2') format('woff2');
 }
-
 * {
   box-sizing: border-box;
 }
@@ -64,15 +61,22 @@ p {
   max-width: 1200px;
   padding: 0 40px;
   margin: 0 auto;
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   &__skip {
     position: fixed;
     top: 12px;
     left: 20px;
     z-index: 10;
     padding: 12px 20px;
-    border: 2px solid $ink;
-    border-radius: 8px;
-    background: $surface;
+    border: 1px solid $ink;
+    background: $yellow;
     transform: translateY(calc(-100% - 24px));
     &:focus {
       transform: none;
@@ -83,13 +87,13 @@ p {
     justify-content: space-between;
     align-items: center;
     gap: 24px;
-    padding: 28px 0;
-    border-bottom: 1px solid $line;
+    padding: 24px 0;
+    border-bottom: 1px solid $ink;
   }
   &__brand {
     display: block;
     flex-shrink: 0;
-    width: 184px;
+    width: 168px;
     img {
       display: block;
       width: 100%;
@@ -98,7 +102,7 @@ p {
   }
   &__nav {
     display: flex;
-    gap: 28px;
+    gap: 24px;
     @include font(B3_KR_Rg);
     a {
       display: inline-flex;
@@ -108,352 +112,208 @@ p {
   }
   &__hero {
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    gap: 32px;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
     align-items: center;
-    padding: 64px 48px;
-    margin: 28px -16px 64px;
-    border-radius: 32px;
-    background: $brand;
-    color: map.get($ds-font-color, '01-white');
+    padding: 72px 0 56px;
+  }
+  h1 {
+    @include font(D6_KR_Sb);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    margin-bottom: 24px;
+    span {
+      background: linear-gradient(
+        transparent 65%,
+        $yellow 65%,
+        $yellow 94%,
+        transparent 94%
+      );
+    }
+  }
+  &__lead {
+    max-width: 380px;
+    margin-bottom: 28px;
+    @include font(T5_KR_Rg);
+  }
+  &__caption,
+  &__preview-note,
+  &__note {
+    color: $muted;
+    @include font(B3_KR_Rg);
+  }
+  &__caption {
+    margin: 12px 0 24px;
+  }
+  &__stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    @include font(B3_KR_Rg);
+    small {
+      display: block;
+      color: $muted;
+    }
   }
   &__hero-visual {
     min-width: 0;
   }
   &__phone-stage {
     position: relative;
-    min-height: 590px;
+    min-height: 560px;
     isolation: isolate;
   }
   &__phone {
     position: absolute;
-    width: 61%;
-    max-width: 280px;
+    width: 58%;
+    max-width: 260px;
     &--back {
-      top: 24px;
-      left: 0;
-      transform: rotate(-12deg);
+      top: 32px;
+      left: 8px;
+      transform: rotate(-9deg);
     }
     &--front {
       top: 0;
-      right: 8px;
-      transform: rotate(9deg);
+      right: 12px;
+      transform: rotate(7deg);
     }
   }
   &__mascot {
     position: absolute;
     bottom: 0;
-    right: -20px;
-    width: 48%;
+    right: 0;
+    width: 40%;
     height: auto;
     z-index: 1;
-    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.15));
   }
-  &__speech {
-    position: absolute;
-    left: 0;
-    bottom: 16px;
-    max-width: 58%;
-    padding: 16px;
-    margin: 0;
-    border-radius: 16px 16px 4px 16px;
-    background: $surface;
-    color: $ink;
-    transform: rotate(-4deg);
-    @include font(B3_KR_Rg);
-    span {
-      display: block;
-      margin-top: 6px;
-    }
-  }
-  &__eyebrow {
-    color: $brand;
-    @include font(C1_KR_Rg);
-    font-weight: 600;
-    letter-spacing: 1px;
-    margin-bottom: 18px;
-    display: inline-block;
-    padding: 5px 10px;
-    border: 1px solid $ink;
-    border-radius: 6px;
-    background: $surface;
-    color: $ink;
-  }
-  h1 {
-    @include font(D6_KR_Sb);
-    letter-spacing: -0.045em;
-    line-height: 1.12;
-    margin-bottom: 28px;
-  }
-  &__lead {
-    max-width: 420px;
-    @include font(T5_KR_Rg);
-    color: $muted;
-    margin-bottom: 32px;
-  }
-
-  &__caption,
-  &__note,
   &__preview-note {
-    @include font(C1_KR_Rg);
-    color: $muted;
-  }
-  &__caption {
-    margin: 12px 0 28px;
-  }
-  &__stores {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    @include font(C1_KR_Rg);
-    small {
-      display: block;
-      color: $muted;
-    }
-  }
-  &__hero .home__lead,
-  &__hero .home__caption,
-  &__hero .home__stores small,
-  &__hero .home__preview-note {
-    color: map.get($ds-font-color, '01-white');
-  }
-  &__hero .home__preview-note {
-    margin: 24px 0 0;
+    margin: 12px 0 0;
     text-align: center;
   }
-  &__hero .app-button {
-    background: map.get($ds-bg-color, 'white');
-    color: $brand;
-  }
-  &__hero :where(a, button):focus-visible {
-    outline-color: $surface;
-  }
   &__section {
-    padding: 64px 0;
+    padding: 48px 0;
     h2 {
       @include font(H3_KR_Sb);
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
-  }
-  &__section-lead {
-    margin: -16px 0 32px;
-    color: $muted;
-    @include font(T5_KR_Rg);
   }
   &__guide {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    gap: 40px;
     padding: 0;
     margin: 0;
     list-style: none;
   }
   &__guide-step {
-    display: flex;
-    flex-direction: column;
-    padding: 24px;
-    border: 1px solid map.get($ds-line-color, 'regular');
-    border-radius: 24px;
-    background: map.get($ds-bg-color, 'white');
+    min-width: 0;
     h3 {
+      @include font(H6_KR_Sb);
       margin-bottom: 12px;
-      @include font(H5_KR_Sb);
     }
     > p {
-      @include font(B1_KR_Rg);
+      margin-bottom: 0;
+      color: $muted;
     }
   }
-  &__guide-label {
+  &__step-number {
     color: $brand;
-    @include font(B3_KR_Rg);
-    font-weight: 600;
   }
   &__guide-scene {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    margin: 20px 0 24px;
-    padding: 24px 12px;
-    border-radius: 16px;
-    background: #f3edff;
-    .phone-mockup {
-      max-width: 200px;
-    }
-  }
-  &__guide-example {
-    padding: 6px 12px;
-    border: 1px solid $ink;
-    border-radius: 8px;
-    background: map.get($ds-bg-color, 'white');
-    text-align: center;
-    @include font(B3_KR_Rg);
-  }
-  &__guide-step &__guide-tip {
-    margin: auto 0 0;
-    padding-top: 16px;
-    border-top: 1px dashed $line;
-    color: $brand;
-    @include font(B3_KR_Rg);
-    span {
-      display: block;
-      margin-top: 6px;
-      color: $muted;
-    }
-  }
-  &__faq-heading {
-    display: flex;
-    align-items: center;
-    gap: 24px;
+    justify-content: center;
     margin-bottom: 24px;
-    img {
-      width: 112px;
-      height: auto;
+    .phone-mockup {
+      max-width: 180px;
     }
-    h2 {
-      margin-bottom: 0;
-    }
-  }
-  &__faq {
-    border-top: 1px solid $line;
-    details {
-      padding: 24px 0;
-      border-bottom: 1px solid $line;
-    }
-    summary {
-      cursor: pointer;
-      min-height: 44px;
-      padding: 9px 0;
-      @include font(T5_KR_Rg);
-      font-weight: 600;
-    }
-    summary:focus-visible {
-      outline: 3px solid $brand;
-      outline-offset: 5px;
-    }
-    p {
-      max-width: 760px;
-      margin: 16px 0 0;
-      color: $muted;
-      @include font(B1_KR_Rg);
-    }
-  }
-  &__examples {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-  }
-  &__example {
-    border: 1.5px solid $ink;
-    border-radius: 24px;
-    padding: 28px;
-    background: $mint;
-    &:nth-child(2) {
-      background: $lavender;
-    }
-    h3 {
-      @include font(H5_KR_Sb);
-      margin: 8px 0 12px;
-    }
-    p {
-      max-width: 390px;
-      color: $muted;
-    }
-    ul {
-      list-style: none;
-      padding: 0;
-      margin-bottom: 0;
-    }
-    li {
-      padding: 6px 0;
-    }
-  }
-  &__number {
-    color: $brand;
-    @include font(C1_KR_Rg);
   }
   &__note {
-    margin: 28px 0 0;
+    margin: 20px 0 0;
   }
   &__table-wrap {
     overflow-x: auto;
   }
-  &__table-hint {
-    @include font(B3_KR_Rg);
-    color: $muted;
-  }
   &__table {
     border-collapse: collapse;
-    min-width: 620px;
     width: 100%;
+    min-width: 620px;
     text-align: left;
     @include font(B3_KR_Rg);
     caption {
       text-align: left;
       padding-bottom: 12px;
-      @include font(C1_KR_Rg);
       color: $muted;
     }
     th,
     td {
       border-bottom: 1px solid $line;
-      padding: 18px 12px;
+      padding: 16px 12px;
     }
     thead {
-      background: $surface;
+      border-top: 1px solid $ink;
+      border-bottom: 1px solid $ink;
     }
-    tbody th {
+    th {
       font-weight: 600;
     }
   }
+  &__faq,
   &__privacy {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-    h3 {
-      @include font(T5_KR_Rg);
+    details {
+      padding: 8px 0;
+      border-bottom: 1px solid $line;
+    }
+    summary {
+      cursor: pointer;
+      min-height: 44px;
+      padding: 12px 0;
+      font-weight: 600;
     }
     p {
+      max-width: 760px;
+      margin: 8px 0 16px;
       color: $muted;
-      @include font(B3_KR_Rg);
     }
   }
   &__closing {
-    padding: 50px 24px;
-    background: $mint;
-    border-radius: 24px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 48px 0;
     h2 {
-      @include font(H3_KR_Sb);
+      @include font(H4_KR_Sb);
+      margin: 0;
     }
   }
   &__closing-mascot {
     display: block;
-    width: 160px;
+    width: 88px;
     height: auto;
-    margin: 0 auto 16px;
   }
   &__hero-copy .app-button,
   &__closing .app-button {
-    border-radius: 12px;
-    &:active {
-      transform: translateY(2px);
+    border: 1px solid $ink;
+    border-radius: 6px;
+    background: $yellow;
+    color: $ink;
+    &:hover {
+      filter: brightness(0.97);
     }
-  }
-  &__footer-logo {
-    width: 128px;
-    height: auto;
   }
   &__footer {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
     gap: 24px;
-    padding: 40px 0;
-    @include font(C1_KR_Rg);
+    border-top: 1px solid $ink;
+    padding: 24px 0;
+    @include font(B3_KR_Rg);
     p {
       flex: 1;
       margin: 0;
+      color: $muted;
     }
     a {
       display: inline-flex;
@@ -461,11 +321,16 @@ p {
       min-height: 44px;
     }
   }
+  &__footer-logo {
+    width: 112px;
+    height: auto;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1050px) {
   .home__hero {
     grid-template-columns: 1fr;
+    gap: 40px;
   }
   .home__hero-visual {
     width: 480px;
@@ -473,61 +338,70 @@ p {
     margin: 0 auto;
   }
 }
-
 @media (max-width: $ds-breakpoint-mo) {
   .home {
     padding: 0 20px;
     &__header {
       align-items: flex-start;
       gap: 12px;
-    }
-    &__nav {
-      gap: 12px;
-      @include font(C2_KR_Rg);
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      padding: 20px 0;
     }
     &__brand {
-      width: 132px;
+      width: 124px;
+    }
+    &__nav {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0 12px;
+      @include font(C1_KR_Rg);
     }
     &__hero {
       grid-template-columns: 1fr;
-      gap: 44px;
-      padding: 40px 24px;
-      margin: 20px -8px 32px;
-      border-radius: 24px;
+      gap: 40px;
+      padding: 40px 0;
     }
     h1 {
       @include font(D3_KR_Sb);
     }
-    &__examples,
-    &__guide,
-    &__privacy {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
     &__phone-stage {
-      min-height: 440px;
+      min-height: 420px;
       max-width: 360px;
       margin: 0 auto;
     }
     &__phone {
       max-width: 200px;
     }
-    &__mascot {
-      right: -8px;
+    &__guide {
+      grid-template-columns: 1fr;
+      gap: 36px;
     }
-    &__guide-scene {
-      margin-top: 16px;
-    }
-    &__faq-heading {
-      gap: 12px;
-      img {
-        width: 72px;
+    &__guide-step {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      column-gap: 20px;
+      align-content: center;
+      h3 {
+        align-self: end;
+      }
+      > p {
+        align-self: start;
       }
     }
+    &__guide-scene {
+      grid-row: span 2;
+      margin: 0;
+      align-self: center;
+    }
     &__section {
-      padding: 48px 0;
+      padding: 32px 0;
+    }
+    &__closing {
+      justify-content: flex-start;
+      gap: 16px;
+      padding: 32px 0;
+    }
+    &__closing-mascot {
+      width: 64px;
     }
     &__footer {
       gap: 12px;
@@ -545,14 +419,8 @@ p {
     transition: none;
   }
 }
-
 @media (forced-colors: active) {
   :where(a, button, summary, [tabindex]):focus-visible {
     outline-color: Highlight;
-  }
-  .home__guide-step,
-  .home__example,
-  .home__closing {
-    border-color: CanvasText;
   }
 }
