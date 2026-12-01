@@ -9,6 +9,28 @@ import type { gsap as Gsap } from 'gsap';
 
 const page = ref<HTMLElement | null>(null);
 let stopAnimations = () => {};
+let reactToDemo = () => {};
+const demoItems = ref([
+  { name: '사원증', done: false },
+  { name: '충전기', done: false },
+  { name: '창문 닫기', done: false },
+]);
+const demoRemaining = computed(
+  () => demoItems.value.filter((item) => !item.done).length,
+);
+const demoPose = computed(() =>
+  demoRemaining.value === 0
+    ? 'celebrate'
+    : demoRemaining.value === 3
+      ? 'wave'
+      : 'point',
+);
+function resetDemo() {
+  demoItems.value.forEach((item) => {
+    item.done = false;
+  });
+  reactToDemo();
+}
 
 onMounted(() => {
   // 본문은 처음부터 표시합니다. 동작 줄이기를 켠 경우 GSAP도 받지 않습니다.
@@ -27,6 +49,7 @@ onMounted(() => {
       motion.add(
         '(prefers-reduced-motion: no-preference)',
         (context) => {
+          let active = true;
           const greet = (element: Element) => {
             const arm = element.querySelector('[data-mascot-arm]');
             const pose = element.getAttribute('data-mascot-pose');
@@ -75,6 +98,11 @@ onMounted(() => {
           });
           const welcome = page.value?.querySelector('.home__mascot');
           if (welcome) greet(welcome);
+          reactToDemo = () => {
+            nextTick(() => {
+              if (active && welcome) context.add(() => greet(welcome));
+            });
+          };
           const listeners: Array<() => void> = [];
           page.value?.querySelectorAll('.chaenggimi').forEach((element) => {
             const replay = () => context.add(() => greet(element));
@@ -106,6 +134,8 @@ onMounted(() => {
             ?.querySelectorAll('.home__guide-step, .home__closing')
             .forEach((element) => observer.observe(element));
           return () => {
+            active = false;
+            reactToDemo = () => {};
             observer.disconnect();
             listeners.forEach((remove) => remove());
           };
@@ -383,11 +413,37 @@ useHead({
             <div class="home__phone home__phone--front">
               <PhoneMockup v-bind="screenshots.home" eager />
             </div>
-            <Chaenggimi
-              class="home__mascot"
-              pose="wave"
-              alt="웃으며 손을 흔드는 챙김이"
-            />
+            <Chaenggimi class="home__mascot" :pose="demoPose" />
+            <div class="home__demo">
+              <fieldset class="home__demo-list">
+                <legend>출근 전, 체크!</legend>
+                <label
+                  v-for="item in demoItems"
+                  :key="item.name"
+                  class="home__demo-item"
+                >
+                  <input
+                    v-model="item.done"
+                    type="checkbox"
+                    @change="reactToDemo"
+                  />
+                  <span>{{ item.name }}</span>
+                </label>
+              </fieldset>
+              <p
+                class="home__demo-status"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {{
+                  demoRemaining ? `${demoRemaining}개 남았어요` : '다 챙겼어요!'
+                }}
+              </p>
+              <button class="home__demo-reset" type="button" @click="resetDemo">
+                다시 해보기
+              </button>
+            </div>
           </div>
           <p class="home__preview-note">앱 화면 캡처 영역</p>
         </div>

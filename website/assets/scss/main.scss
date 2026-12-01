@@ -11,6 +11,7 @@ $brand: map.get($ds-brand, 'main');
 $line: #d7d4cb;
 $muted: map.get($ds-font-color, '03-gray');
 $yellow: #feea77;
+$note: #fff1a6;
 
 @font-face {
   font-family: Pretendard;
@@ -195,9 +196,71 @@ p {
     position: absolute;
     bottom: 0;
     right: 0;
-    width: 40%;
+    width: 36%;
     height: auto;
     z-index: 1;
+  }
+  &__demo {
+    position: absolute;
+    left: 0;
+    bottom: 8px;
+    z-index: 2;
+    width: 244px;
+    padding: 20px 20px 8px;
+    background: $note;
+    color: $ink;
+    border: 1px solid #a39561;
+    border-radius: 2px;
+    box-shadow: 3px 5px 0 rgba($ink, 0.08);
+    transform: rotate(-3deg);
+  }
+  &__demo-list {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    legend {
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+  }
+  &__demo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    border-bottom: 1px solid #d9c980;
+    cursor: pointer;
+    input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: $brand;
+    }
+    input:focus-visible {
+      outline: 3px solid $brand;
+      outline-offset: 4px;
+    }
+    input:checked + span {
+      color: $muted;
+      text-decoration: line-through;
+    }
+  }
+  &__demo-status {
+    margin: 12px 0 0;
+    font-weight: 600;
+    @include font(B3_KR_Rg);
+  }
+  &__demo-reset {
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
   }
   &__preview-note {
     margin: 12px 0 0;
@@ -384,9 +447,18 @@ p {
       @include font(D3_KR_Sb);
     }
     &__phone-stage {
-      min-height: 420px;
+      min-height: 520px;
       max-width: 360px;
       margin: 0 auto;
+    }
+    &__demo {
+      width: 206px;
+      padding: 16px 16px 6px;
+    }
+    &__mascot {
+      right: -12px;
+      bottom: 4px;
+      width: 38%;
     }
     &__phone {
       max-width: 200px;

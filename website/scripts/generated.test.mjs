@@ -76,3 +76,28 @@ test('GSAP은 초기 HTML의 다운로드 힌트에서 제외한다', async () =
   const hints = Array.from(html.matchAll(/<link\b[^>]*>/g), (match) => attrs(match[0]));
   assert.ok(!hints.some((link) => ['preload', 'modulepreload', 'prefetch'].includes(link.rel) && link.href?.endsWith(gsap.file)), 'GSAP이 초기 로드에 포함됨');
 });
+
+test('메모지, 보조문구와 버튼 텍스트 대비는 4.5:1 이상이다', async () => {
+  const scss = await readFile(new URL('../assets/scss/main.scss', import.meta.url), 'utf8');
+  const tokens = await readFile(new URL('../assets/scss/abstract/_tokens.scss', import.meta.url), 'utf8');
+  const color = (name) => scss.match(new RegExp(`\\$${name}:\\s*(#[a-f0-9]{6})`, 'i'))[1];
+  const muted = tokens.match(/'03-gray':\s*(#[a-f0-9]{6})/i)[1];
+  const brand = tokens.match(/'main':\s*(#[a-f0-9]{6})/i)[1];
+  const luminance = (hex) => {
+    const rgb = hex.slice(1).match(/../g).map((channel) => parseInt(channel, 16) / 255);
+    const linear = rgb.map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+  };
+  for (const [label, foreground, background] of [
+    ['본문', color('ink'), color('paper')],
+    ['보조문구', muted, color('paper')],
+    ['체험 메모', color('ink'), color('note')],
+    ['체크한 항목과 초기화', muted, color('note')],
+    ['강조 버튼', color('ink'), color('yellow')],
+    ['링크와 단계 번호', brand, color('paper')],
+  ]) {
+    const values = [luminance(foreground), luminance(background)];
+    const ratio = (Math.max(...values) + .05) / (Math.min(...values) + .05);
+    assert.ok(ratio >= 4.5, `${label}: ${ratio.toFixed(2)}:1`);
+  }
+});
