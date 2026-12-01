@@ -256,3 +256,17 @@ flutter build appbundle --release
 Flutter 분석과 테스트, Android 디버그 빌드와 에뮬레이터 실행, iOS 시뮬레이터 빌드와 실행, Nuxt와 Flutter 웹 빌드를 확인했습니다. 실기기의 위치 이탈 감지와 소리 및 진동, 스토어 서명과 배포 확인은 남아 있습니다.
 
 구체적인 검증 결과와 남은 점검은 [검증 기록](docs/VALIDATION.md)을 참고하세요.
+
+### 로고와 앱 아이콘 수정
+
+원본은 `assets/brand/wordmark.svg`와 `assets/brand/app-icon.svg`입니다. 워드마크는 외부 폰트에 의존하지 않는 글자별 경로로 구성했습니다. 출처와 자산 설명은 [브랜드 안내](assets/brand/INFO.md)에 정리했습니다.
+
+원본을 수정한 뒤 아래 명령으로 앱 헤더 이미지, iOS와 Android 아이콘, 웹 아이콘과 홈페이지 자산을 함께 생성합니다.
+
+```sh
+cd website
+npm ci
+npm run brand:generate
+```
+
+생성된 플랫폼 파일을 직접 수정하면 다음 생성 시 덮어씁니다. iOS 아이콘은 투명도 없는 정사각형으로, Android 적응형 아이콘은 배경과 캐릭터 전경으로 나누어 생성합니다. 통합 웹 빌드도 이 생성 단계를 실행합니다.
