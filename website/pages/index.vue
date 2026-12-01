@@ -116,6 +116,7 @@ const privacy = [
 
 <template>
   <div class="home">
+    <a class="home__skip" href="#top">본문 바로가기</a>
     <header class="home__header">
       <a class="home__brand" href="#top" aria-label="PackPing 처음으로">
         <img :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
@@ -125,7 +126,7 @@ const privacy = [
         ><a href="#privacy">개인정보</a>
       </nav>
     </header>
-    <main id="top">
+    <main id="top" tabindex="-1">
       <section class="home__hero" aria-labelledby="hero-title">
         <div class="home__hero-copy">
           <p class="home__eyebrow">챙김이와 함께, 가벼운 외출의 시작</p>
@@ -167,15 +168,18 @@ const privacy = [
           </div>
           <div
             class="home__preview"
-            aria-label="사용 예시: 사원증, 충전기, 에어팟 세 개가 남은 준비물 목록"
+            role="group"
+            aria-labelledby="preview-title"
+            aria-describedby="preview-note"
           >
             <div class="home__preview-top">
               <img class="home__preview-wordmark" :src="brand.wordmark" width="1220" height="320" alt="PackPing" />
-              <img class="home__preview-icon" :src="brand.icon" width="512" height="512" alt="보라색 가방을 멘 PackPing 캐릭터" />
+              <img class="home__preview-icon" :src="brand.icon" width="512" height="512" alt="" />
             </div>
             <p class="home__preview-label">내일 아침, 가볍게 나가요</p>
-            <h2>집 <span>3개 남음</span></h2>
-            <div
+            <h2 id="preview-title">집 <span>3개 남음</span></h2>
+            <ul class="home__sample-list" aria-label="준비물 예시">
+            <li
               v-for="item in previewItems"
               :key="item.name"
               class="home__sample"
@@ -186,7 +190,8 @@ const privacy = [
                 item.name
               }}</strong>
               <small>{{ item.done ? '챙겼어요' : '챙길 차례' }}</small>
-            </div>
+            </li>
+            </ul>
             <div class="home__notification">
               <img :src="brand.mascot" width="415" height="400" alt="" />
               <div>
@@ -194,7 +199,7 @@ const privacy = [
                 <p>집을 떠나기 전, 한 번 더 확인해요.</p>
               </div>
             </div>
-            <p class="home__preview-note">
+            <p id="preview-note" class="home__preview-note">
               홈 화면 목록과 모바일 위치 알림 사용 예시
             </p>
           </div>
@@ -207,7 +212,7 @@ const privacy = [
         <ol class="home__guide">
           <li v-for="(step, index) in guideSteps" :key="step.title" class="home__guide-step">
             <span class="home__guide-label">STEP {{ index + 1 }} / {{ step.label }}</span>
-            <div class="home__guide-scene" aria-hidden="true">
+            <div class="home__guide-scene">
               <img :src="brand.mascot" width="415" height="400" alt="" loading="lazy" />
               <span class="home__guide-example">{{ step.example }}</span>
             </div>
@@ -229,7 +234,7 @@ const privacy = [
             :key="example.number"
             class="home__example"
           >
-            <span class="home__number">{{ example.number }}</span>
+            <span class="home__number" aria-hidden="true">{{ example.number }}</span>
             <h3>{{ example.place }}</h3>
             <p>{{ example.text }}</p>
             <ul>
@@ -252,7 +257,8 @@ const privacy = [
       >
         <p class="home__eyebrow">내가 쓰는 화면에서</p>
         <h2 id="platforms-title">하나의 습관, 세 가지 시작.</h2>
-        <div class="home__table-wrap">
+        <p id="platforms-hint" class="home__table-hint">작은 화면에서는 표를 좌우로 스크롤해 확인하세요. 키보드로는 표에 초점을 맞춘 뒤 방향키를 사용하세요.</p>
+        <div class="home__table-wrap" role="region" aria-labelledby="platforms-title" aria-describedby="platforms-hint" tabindex="0">
           <table class="home__table">
             <caption>
               PackPing 플랫폼별 지원 기능

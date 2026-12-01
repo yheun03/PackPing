@@ -37,7 +37,7 @@ body {
   margin: 0;
   color: $ink;
   background: $paper;
-  @include font(B2_KR_Rg);
+  @include font(B1_KR_Rg);
   word-break: keep-all;
 }
 a {
@@ -48,7 +48,7 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
-a:focus-visible {
+:where(a, button, summary, [tabindex]):focus-visible {
   outline: 3px solid $brand;
   outline-offset: 5px;
 }
@@ -63,6 +63,20 @@ p {
   max-width: 1200px;
   padding: 0 40px;
   margin: 0 auto;
+  &__skip {
+    position: fixed;
+    top: 12px;
+    left: 20px;
+    z-index: 10;
+    padding: 12px 20px;
+    border: 2px solid $ink;
+    border-radius: 8px;
+    background: $surface;
+    transform: translateY(calc(-100% - 24px));
+    &:focus {
+      transform: none;
+    }
+  }
   &__header {
     display: flex;
     justify-content: space-between;
@@ -85,6 +99,11 @@ p {
     display: flex;
     gap: 28px;
     @include font(B3_KR_Rg);
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
   &__hero {
     display: grid;
@@ -236,6 +255,11 @@ p {
       color: $muted;
     }
   }
+  &__sample-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
   &__notification {
     display: flex;
     gap: 14px;
@@ -366,6 +390,8 @@ p {
     }
     summary {
       cursor: pointer;
+      min-height: 44px;
+      padding: 9px 0;
       @include font(T5_KR_Rg);
       font-weight: 600;
     }
@@ -419,6 +445,10 @@ p {
   }
   &__table-wrap {
     overflow-x: auto;
+  }
+  &__table-hint {
+    @include font(B3_KR_Rg);
+    color: $muted;
   }
   &__table {
     border-collapse: collapse;
@@ -497,6 +527,11 @@ p {
       flex: 1;
       margin: 0;
     }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 }
 
@@ -570,5 +605,20 @@ p {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .app-button {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+  .home__guide-step,
+  .home__preview,
+  .home__example,
+  .home__closing {
+    border-color: CanvasText;
   }
 }
