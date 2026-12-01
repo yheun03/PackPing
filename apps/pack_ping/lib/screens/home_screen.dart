@@ -914,20 +914,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
     appBar: AppBar(
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: PackColors.purple,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.check, color: Colors.white, size: 18),
-          ),
-          const SizedBox(width: 8),
-          const Text('PackPing'),
-        ],
+      title: Semantics(
+        header: true,
+        child: Image.asset(
+          'assets/brand/wordmark.png',
+          width: 152,
+          height: 40,
+          fit: BoxFit.contain,
+          alignment: Alignment.centerLeft,
+          semanticLabel: 'PackPing',
+        ),
       ),
       actions: [
         IconButton(
