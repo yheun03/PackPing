@@ -5,6 +5,7 @@ import '../models/checklist.dart';
 import 'place_editor.dart';
 import '../storage/checklist_store.dart';
 import '../theme.dart';
+import '../widgets/chaenggimi.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -415,54 +416,65 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Widget itemRow(PackingItem item) {
-    final row = Row(
-      key: ValueKey(item.id),
-      children: [
-        Expanded(
-          child: CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            dense: true,
-            checkboxShape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(item.isAction ? 12 : 6),
-            ),
-            activeColor: PackColors.purple,
-            title: Text(
-              item.name,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: item.done ? FontWeight.w400 : FontWeight.w600,
-                color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
-                decoration: item.done ? TextDecoration.lineThrough : null,
+    final row = Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: PackColors.line)),
+      ),
+      child: Row(
+        key: ValueKey(item.id),
+        children: [
+          Expanded(
+            child: CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              dense: true,
+              checkboxShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(item.isAction ? 12 : 6),
               ),
+              activeColor: PackColors.purple,
+              title: Text(
+                item.name,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: item.done ? FontWeight.w400 : FontWeight.w600,
+                  color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
+                  decoration: item.done ? TextDecoration.lineThrough : null,
+                ),
+              ),
+              subtitle: Text(
+                item.isAction ? '할 일' : '챙길 물건',
+                style: const TextStyle(fontSize: 12, color: PackColors.muted),
+              ),
+              value: item.done,
+              onChanged: busy ? null : (v) => toggleItem(item, v!),
             ),
-            subtitle: Text(
-              item.isAction ? '할 일' : '챙길 물건',
-              style: const TextStyle(fontSize: 12, color: PackColors.muted),
-            ),
-            value: item.done,
-            onChanged: busy ? null : (v) => toggleItem(item, v!),
           ),
-        ),
-        const Tooltip(
-          message: '길게 눌러 장소로 이동',
-          child: Icon(Icons.drag_indicator, size: 18, color: Color(0xFF767676)),
-        ),
-        PopupMenuButton<String>(
-          tooltip: '${item.name} 관리',
-          onSelected: (v) async {
-            if (v == 'edit') {
-              await itemDialog(item);
-            } else if (await confirm('항목 삭제', '${item.name}을 삭제할까요?')) {
-              await update((s) => s.items.removeWhere((i) => i.id == item.id));
-            }
-          },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'edit', child: Text('이름과 장소 수정')),
-            PopupMenuItem(value: 'delete', child: Text('삭제')),
-          ],
-        ),
-      ],
+          const Tooltip(
+            message: '길게 눌러 장소로 이동',
+            child: Icon(
+              Icons.drag_indicator,
+              size: 18,
+              color: Color(0xFF767676),
+            ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: '${item.name} 관리',
+            onSelected: (v) async {
+              if (v == 'edit') {
+                await itemDialog(item);
+              } else if (await confirm('항목 삭제', '${item.name}을 삭제할까요?')) {
+                await update(
+                  (s) => s.items.removeWhere((i) => i.id == item.id),
+                );
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: Text('이름과 장소 수정')),
+              PopupMenuItem(value: 'delete', child: Text('삭제')),
+            ],
+          ),
+        ],
+      ),
     );
     final feedback = Material(
       color: PackColors.yellow,
@@ -564,9 +576,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     builder: (_, candidates, rejected) => AnimatedContainer(
       duration: const Duration(milliseconds: 120),
       decoration: BoxDecoration(
-        color: candidates.isNotEmpty
-            ? PackColors.softPurple
-            : Colors.transparent,
+        color: candidates.isNotEmpty ? PackColors.lavender : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       foregroundDecoration: BoxDecoration(
@@ -676,21 +686,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final done = items.where((i) => i.done).toList();
     final expanded = _expanded.contains(id ?? 'none');
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: PackColors.line),
-        borderRadius: BorderRadius.circular(20),
+      margin: const EdgeInsets.only(bottom: 20),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: PackColors.ink)),
       ),
       child: Column(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: PackColors.softPurple,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
             child: Row(
               children: [
                 Icon(
@@ -815,21 +818,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final total = scoped.length;
     final left = scoped.where((i) => !i.done).length;
     final done = total - left;
+    final pose = total > 0 && left == 0
+        ? 'celebrate'
+        : _quickKind == ItemKind.action
+        ? 'think'
+        : total == 0
+        ? 'wave'
+        : 'point';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          total == 0
-              ? '챙길 물건과 할 일'
-              : left == 0
-              ? '모두 완료했어요'
-              : '$left개 남았어요',
-          style: TextStyle(
-            fontSize: MediaQuery.sizeOf(context).width < 380 ? 26 : 30,
-            height: 1.3,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                total == 0
+                    ? '챙길 물건과 할 일'
+                    : left == 0
+                    ? '모두 완료했어요'
+                    : '$left개 남았어요',
+                style: TextStyle(
+                  fontSize: MediaQuery.sizeOf(context).width < 380 ? 26 : 30,
+                  height: 1.3,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1,
+                ),
+              ),
+            ),
+            Chaenggimi(pose: pose, trigger: done, size: 80),
+          ],
         ),
         if (total > 0) ...[
           const SizedBox(height: 18),
@@ -970,26 +987,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: hero(),
                   ),
                   const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            '장소 선택',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: busy ? null : managePlaces,
-                          child: const Text('장소 관리'),
-                        ),
-                      ],
-                    ),
-                  ),
                   // 스크롤 영역은 화면 폭을 사용하고 양 끝 여백은 콘텐츠에 둡니다.
                   SingleChildScrollView(
                     key: const ValueKey('place-filters'),
@@ -1000,6 +997,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         filterChip('all', '전체'),
                         filterChip('none', '장소 없음'),
                         ...data!.places.map((p) => filterChip(p.id, p.name)),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: ActionChip(
+                            label: const Text('장소 관리'),
+                            onPressed: busy ? null : managePlaces,
+                          ),
+                        ),
                         ActionChip(
                           avatar: const Icon(Icons.add, size: 16),
                           label: const Text('장소 등록'),
@@ -1008,34 +1012,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ],
                     ),
                   ),
-                  Container(
-                    margin: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                '빠르게 등록',
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: busy ? null : () => itemDialog(),
-                              child: const Text('자세히 등록'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
                         ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 56),
                           child: SegmentedButton<ItemKind>(
@@ -1048,13 +1029,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 vertical: 0,
                               ),
                               visualDensity: VisualDensity.standard,
-                              backgroundColor: const Color(0xFFF7F8FA),
+                              backgroundColor: PackColors.paper,
                               foregroundColor: PackColors.muted,
-                              selectedBackgroundColor: PackColors.softPurple,
-                              selectedForegroundColor: PackColors.purple,
+                              selectedBackgroundColor: PackColors.yellow,
+                              selectedForegroundColor: PackColors.ink,
                               side: const BorderSide(color: PackColors.line),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                               textStyle: const TextStyle(
                                 fontFamily: 'Pretendard',
@@ -1066,14 +1047,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               ButtonSegment(
                                 value: ItemKind.item,
                                 label: ConstrainedBox(
-                                  constraints: const BoxConstraints(minHeight: 56),
+                                  constraints: const BoxConstraints(
+                                    minHeight: 56,
+                                  ),
                                   child: const Center(child: Text('챙길 물건')),
                                 ),
                               ),
                               ButtonSegment(
                                 value: ItemKind.action,
                                 label: ConstrainedBox(
-                                  constraints: const BoxConstraints(minHeight: 56),
+                                  constraints: const BoxConstraints(
+                                    minHeight: 56,
+                                  ),
                                   child: const Center(child: Text('할 일')),
                                 ),
                               ),
@@ -1109,7 +1094,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   foregroundColor: Colors.white,
                                   backgroundColor: PackColors.purple,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
                                 ),
                                 tooltip: '물건 추가',
@@ -1121,54 +1106,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         const SizedBox(height: 8),
                         suggestionChips(),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: busy ? null : () => itemDialog(),
+                            child: const Text('자세히 등록'),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: Text(
-                      '내 목록',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
                   if (data!.items.isEmpty && _filter == 'all')
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 20),
-                      padding: const EdgeInsets.symmetric(
+                    const Padding(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 20,
-                        vertical: 28,
+                        vertical: 24,
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Column(
-                        children: [
-                          Icon(
-                            Icons.checklist_rounded,
-                            size: 32,
-                            color: PackColors.muted,
-                          ),
-                          SizedBox(height: 12),
-                          Text(
-                            '등록한 항목이 없어요.',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            '위에서 물건이나 할 일을 추가해보세요.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: PackColors.muted,
-                            ),
-                          ),
-                        ],
+                      child: Center(
+                        child: Text(
+                          '등록한 항목이 없어요.',
+                          style: TextStyle(color: PackColors.muted),
+                        ),
                       ),
                     )
                   else
@@ -1182,8 +1140,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                     child: Text(
                       isMobile
-                          ? '이 기기에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.'
-                          : '이 브라우저에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.',
+                          ? '이 기기에 저장되며 자동 동기화되지 않아요.'
+                          : '이 브라우저에 저장되며 자동 동기화되지 않아요.',
                       style: const TextStyle(
                         fontSize: 12,
                         color: PackColors.muted,
@@ -1205,7 +1163,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       selected: _filter == value,
       showCheckmark: false,
       labelStyle: TextStyle(
-        color: _filter == value ? PackColors.purple : PackColors.ink,
+        color: PackColors.ink,
         fontSize: 13,
         fontWeight: _filter == value ? FontWeight.w700 : FontWeight.w500,
       ),

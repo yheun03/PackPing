@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/checklist.dart';
 import '../platform/place_lookup.dart';
 import '../storage/checklist_store.dart';
+import '../widgets/chaenggimi.dart';
 
 class PlaceEditor extends StatefulWidget {
   const PlaceEditor({super.key, this.place});
@@ -151,9 +152,19 @@ class _PlaceEditorState extends State<PlaceEditor> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              Text(
-                '자주 가는 곳에\n이름을 붙여요.',
-                style: Theme.of(context).textTheme.headlineMedium,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '자주 가는 곳에\n이름을 붙여요.',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                  ),
+                  Chaenggimi(
+                    pose: selected == null ? 'think' : 'point',
+                    size: 80,
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
               TextFormField(
