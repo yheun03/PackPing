@@ -205,6 +205,8 @@ gh auth login
 
 GitHub 저장소의 Settings > Pages > Source를 **GitHub Actions**로 선택합니다. `.github/workflows/pages.yml`을 포함한 변경을 GitHub의 기본 브랜치 `main`에 먼저 반영해야 합니다. 계정에는 저장소의 Actions 실행 권한이 필요합니다.
 
+저장소에 접근할 수 있는데 Pages API가 `HTTP 404`를 반환하면 Pages가 아직 활성화되지 않은 상태입니다. [PackPing Pages 설정](https://github.com/yheun03/PackPing/settings/pages)에서 Source를 선택하면 됩니다. 저장소 자체에도 접근하지 못할 때는 로그인 계정과 저장소 권한을 먼저 확인하세요.
+
 이후 변경을 커밋하고 `origin/main`에 push한 다음 루트에서 실행합니다.
 
 ```sh

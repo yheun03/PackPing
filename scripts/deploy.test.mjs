@@ -27,6 +27,12 @@ if (tool === 'git') {
   if (args[0] === 'ls-remote') console.log((scenario === 'not-pushed' ? 'def456' : 'abc123') + '\\trefs/heads/main');
 } else {
   if (args[0] === 'auth' && scenario === 'no-auth') process.exit(1);
+  if (args[0] === 'api' && (scenario === 'no-pages' || scenario === 'no-repo-access')) {
+    if (args[1].endsWith('/pages') || scenario === 'no-repo-access') {
+      console.error('gh: Not Found (HTTP 404)');
+      process.exit(1);
+    }
+  }
   if (args[0] === 'api') console.log(JSON.stringify({build_type: scenario === 'wrong-pages' ? 'legacy' : 'workflow'}));
   if (args[0] === 'workflow') {
     const input = args.find((arg) => arg.startsWith('deployment_id='));
@@ -63,11 +69,16 @@ for (const [scenario, message] of [
   ['wrong-repo', 'origin이'], ['wrong-branch', 'main 브랜치'],
   ['dirty', '커밋하지 않은'], ['not-pushed', 'GitHub main이 다릅니다'],
   ['no-auth', 'gh auth status 실패'], ['wrong-pages', 'Source를 GitHub Actions'],
+  ['no-pages', 'Pages가 아직 활성화되지 않았습니다'],
+  ['no-repo-access', 'HTTP 404'],
 ]) {
   test(`${scenario}: stop before deployment`, () => {
     const result = execute(scenario);
     assert.equal(result.status, 1);
     assert.ok(result.stderr.includes(message), result.stderr);
+    if (scenario === 'no-repo-access') {
+      assert.ok(!result.stderr.includes('Pages가 아직 활성화되지 않았습니다'));
+    }
     assert.ok(!result.calls.some(({ args }) => args[0] === 'workflow'));
   });
 }

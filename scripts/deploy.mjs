@@ -45,7 +45,15 @@ try {
   if (revision !== remoteRevision) {
     throw new Error('로컬 HEAD와 GitHub main이 다릅니다. main을 동기화하고 push한 뒤 다시 실행하세요.');
   }
-  const pages = JSON.parse(run('gh', ['api', `repos/${repo}/pages`]));
+  let pages;
+  try {
+    pages = JSON.parse(run('gh', ['api', `repos/${repo}/pages`]));
+  } catch (error) {
+    if (!error.message.includes('HTTP 404')) throw error;
+    // A private or inaccessible repository can also return 404. Check access first.
+    run('gh', ['api', `repos/${repo}`, '--jq', '.full_name']);
+    throw new Error(`저장소에 접근할 수 있지만 GitHub Pages가 아직 활성화되지 않았습니다.\nhttps://github.com/${repo}/settings/pages\nBuild and deployment > Source를 GitHub Actions로 선택한 뒤 npm run deploy를 다시 실행하세요.`);
+  }
   if (pages.build_type !== 'workflow') {
     throw new Error('GitHub 저장소 Settings > Pages > Source를 GitHub Actions로 설정하세요.');
   }
