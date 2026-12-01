@@ -432,12 +432,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 borderRadius: BorderRadius.circular(item.isAction ? 12 : 6),
               ),
               activeColor: PackColors.purple,
+              checkColor: PackColors.yellow,
               title: Text(
                 item.name,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: item.done ? FontWeight.w400 : FontWeight.w600,
-                  color: item.done ? const Color(0xFF6C6E67) : PackColors.ink,
+                  color: item.done ? PackColors.muted : PackColors.ink,
                   decoration: item.done ? TextDecoration.lineThrough : null,
                 ),
               ),
@@ -454,7 +455,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: Icon(
               Icons.drag_indicator,
               size: 18,
-              color: Color(0xFF767676),
+              color: PackColors.muted,
             ),
           ),
           PopupMenuButton<String>(
@@ -842,6 +843,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   height: 1.3,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -1,
+                  decoration: TextDecoration.underline,
+                  decorationColor: PackColors.yellow,
+                  decorationThickness: 5,
                 ),
               ),
             ),
@@ -1240,8 +1244,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   !i.done,
             );
             return ActionChip(
-              avatar: Icon(exists ? Icons.check : Icons.add, size: 14),
-              label: Text(name),
+              avatar: Icon(
+                exists ? Icons.check : Icons.add,
+                size: 14,
+                color: PackColors.muted,
+              ),
+              label: Text(
+                name,
+                style: TextStyle(
+                  color: exists ? PackColors.muted : PackColors.ink,
+                ),
+              ),
               onPressed: busy || exists ? null : () => addName(name),
             );
           }).toList(),

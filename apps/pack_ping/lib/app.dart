@@ -16,9 +16,12 @@ class PackPingApp extends StatelessWidget {
         seedColor: PackColors.purple,
         primary: PackColors.purple,
         secondary: const Color(0xFF39C3B6),
+        onSecondary: PackColors.ink,
         surface: PackColors.paper,
         onSurface: PackColors.ink,
+        onSurfaceVariant: PackColors.muted,
       ),
+      disabledColor: PackColors.muted,
       scaffoldBackgroundColor: PackColors.paper,
       appBarTheme: const AppBarTheme(
         backgroundColor: PackColors.paper,
@@ -38,6 +41,8 @@ class PackPingApp extends StatelessWidget {
           minimumSize: const Size(80, 52),
           backgroundColor: PackColors.purple,
           foregroundColor: Colors.white,
+          disabledForegroundColor: PackColors.ink,
+          disabledBackgroundColor: PackColors.line,
           textStyle: const TextStyle(
             fontFamily: packFontFamily,
             fontFamilyFallback: packFontFallback,
@@ -51,11 +56,15 @@ class PackPingApp extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(80, 48),
           foregroundColor: PackColors.ink,
+          disabledForegroundColor: PackColors.muted,
           side: const BorderSide(color: PackColors.line),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        hintStyle: const TextStyle(color: PackColors.muted),
+        labelStyle: const TextStyle(color: PackColors.muted),
+        helperStyle: const TextStyle(color: PackColors.muted),
         filled: false,
         fillColor: Colors.transparent,
         contentPadding: const EdgeInsets.symmetric(
@@ -64,11 +73,11 @@ class PackPingApp extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: PackColors.line),
+          borderSide: const BorderSide(color: PackColors.muted),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: PackColors.line),
+          borderSide: const BorderSide(color: PackColors.muted),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
