@@ -1038,7 +1038,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               textStyle: const TextStyle(
-                                fontFamily: 'Pretendard',
+                                fontFamily: packFontFamily,
+                                fontFamilyFallback: packFontFallback,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),

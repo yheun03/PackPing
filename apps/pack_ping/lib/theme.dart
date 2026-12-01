@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+const packFontFamily = 'Pretendard';
+const packFontFallback = <String>['CupertinoSystemText', 'Apple SD Gothic Neo'];
+
 abstract final class PackColors {
   static const ink = Color(0xFF20221F);
   static const paper = Color(0xFFF8F5EE);

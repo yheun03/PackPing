@@ -76,8 +76,10 @@ $ds-state-color: (
 // ---------------------------------------------------------------------
 $ds-font-family:
     'Pretendard',
-    system-ui,
     -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    system-ui,
     sans-serif;
 
 $ds-font-weight: (

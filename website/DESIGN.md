@@ -3,7 +3,7 @@
 디자인 원본: [2026 스타일가이드 v02 조앤](https://www.figma.com/design/4oF3IyAM1kLkykCBvnAY6O/?node-id=0-1)
 
 - 브랜드: Main `#6100FF`, Sub 1 `#39C3B6`, Sub 2 `#F59917`
-- 글꼴: Pretendard Regular, SemiBold, 국문 자간 -2.5%
+- 글꼴: Pretendard Regular, SemiBold, Apple 시스템 산세리프 대체 폰트, 국문 자간 -2.5%
 - 버튼: 높이 56, 48, 44, 36, 24px, 큰 라운드 6px, 작은 라운드 4px
 - 텍스트: `#111111`, `#505050`, `#767676`, 비활성 `#999999`
 - 배경: `#FFFFFF`, `#F7F7FB`, `#F1F1F5`, 기본 라인 `#E5E5EC`
@@ -15,6 +15,8 @@ Figma의 가이드 설명 화면을 서비스 화면으로 복제하지 않고, 
 Pretendard 라이선스는 `assets/fonts/OFL.txt`에 포함했습니다.
 
 추가 요청한 편집 디자인과 발랄한 앱 분위기에 맞춰 크림 배경, 굵은 제목, 검정 테두리와 그림자, 민트와 노랑 스티커 표현을 적용했습니다. 기존 공통 버튼 API와 SCSS 토큰 구조는 유지하고 서비스 화면에서 라운드와 강조 색상을 조정했습니다. Flutter 화면과 네이티브 위젯에도 같은 색상 방향을 적용했습니다.
+
+웹은 Pretendard 다음으로 `-apple-system`, `BlinkMacSystemFont`, `Apple SD Gothic Neo`를 사용합니다. Flutter는 Pretendard 다음으로 `CupertinoSystemText`, `Apple SD Gothic Neo`를 지정합니다. Apple 글꼴은 운영체제가 제공하는 시스템 글꼴로 사용합니다.
 
 ## 소개 홈페이지의 현재 구성
 

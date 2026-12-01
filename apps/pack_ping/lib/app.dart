@@ -10,7 +10,8 @@ class PackPingApp extends StatelessWidget {
     title: 'PackPing',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      fontFamily: 'Pretendard',
+      fontFamily: packFontFamily,
+      fontFamilyFallback: packFontFallback,
       colorScheme: ColorScheme.fromSeed(
         seedColor: PackColors.purple,
         primary: PackColors.purple,
@@ -24,7 +25,8 @@ class PackPingApp extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: 'Pretendard',
+          fontFamily: packFontFamily,
+          fontFamilyFallback: packFontFallback,
           fontSize: 24,
           fontWeight: FontWeight.w800,
           color: PackColors.ink,
@@ -37,7 +39,8 @@ class PackPingApp extends StatelessWidget {
           backgroundColor: PackColors.purple,
           foregroundColor: Colors.white,
           textStyle: const TextStyle(
-            fontFamily: 'Pretendard',
+            fontFamily: packFontFamily,
+            fontFamilyFallback: packFontFallback,
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -78,7 +81,8 @@ class PackPingApp extends StatelessWidget {
         side: const BorderSide(color: PackColors.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         labelStyle: const TextStyle(
-          fontFamily: 'Pretendard',
+          fontFamily: packFontFamily,
+          fontFamilyFallback: packFontFallback,
           color: PackColors.ink,
           fontSize: 13,
           fontWeight: FontWeight.w600,
