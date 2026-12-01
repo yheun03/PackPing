@@ -31,3 +31,14 @@ Pretendard 라이선스는 `assets/fonts/OFL.txt`에 포함했습니다.
 - GSAP은 load 이후 유휴 시간에 별도 청크로 불러옵니다. 반복 모션과 스크롤 가로채기는 사용하지 않습니다. 콘텐츠를 숨기지 않으므로 JavaScript나 애니메이션 로드에 실패해도 읽을 수 있습니다.
 - 동작 줄이기 설정에서는 GSAP을 불러오지 않습니다. 설정이 실행 중 바뀌면 GSAP matchMedia가 모션과 관찰자를 정리합니다. 페이지를 떠날 때도 타이머, 이벤트와 애니메이션을 정리합니다.
 - 320px, 390px와 데스크톱 배치, 접근성 트리와 키보드 이동을 점검했습니다. 실제 VoiceOver와 NVDA 음성 출력은 별도 수동 점검이 필요합니다.
+
+### 검색, AI 응답과 전송 성능
+
+- `config/site.ts`에서 공식 주소, 제목과 설명을 관리합니다. canonical, Open Graph, Twitter 카드와 1200 × 630px 공유 이미지를 제공합니다.
+- WebSite, WebPage, WebApplication, FAQPage, HowTo 구조화 데이터를 정적 HTML에 포함합니다. FAQ와 사용 단계는 화면과 구조화 데이터가 같은 배열을 사용합니다. 출시 전 모바일 앱을 다운로드 가능한 제품으로 표시하지 않습니다.
+- `public/sitemap.xml`에는 소개 페이지의 canonical 주소를 넣었습니다. 공식 주소를 변경하면 이 파일과 `public/llms.txt`의 절대 주소도 갱신하세요. GitHub Pages의 프로젝트 경로에서는 도메인 루트 robots.txt를 제어할 수 없으므로 하위 경로에 유효하지 않은 robots.txt를 만들지 않습니다.
+- `llms.txt`는 선택적인 참고 요약이며, 검색이나 AI 응답의 노출을 보장하는 표준이 아닙니다. 사이트맵 제출과 실제 색인 여부 확인은 Search Console에서 별도로 진행합니다.
+- `scripts/prepare-assets.mjs`는 기존 폰트를 보존하고 필요한 문자만 포함한 WOFF2 두 개를 생성합니다. 프레임도 480px, 960px WebP로 만들며 이미지 크기를 미리 확보합니다. 하단 이미지는 지연 로딩합니다.
+- `npm run generate` 후 `npm run test:generated`로 정적 본문, 접근성 탐색점, 이미지 경로와 크기, 링크 대상, 구조화 데이터 일치, 리소스 예산과 GSAP 미리받기 제외를 확인합니다.
+
+참고: [GSAP matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia/), [Google AI 검색 안내](https://developers.google.com/search/docs/appearance/ai-features), [W3C 본문 바로가기](https://www.w3.org/WAI/WCAG21/Techniques/general/G1.html). 검색 순위와 리치 결과 노출, WCAG 준수 인증을 보장하는 변경은 아닙니다.

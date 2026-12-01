@@ -3,6 +3,7 @@ import AppButton from '~/components/AppButton/AppButton.vue';
 import PhoneMockup from '~/components/PhoneMockup/PhoneMockup.vue';
 import { screenshots } from '~/config/screenshots';
 import { links } from '~/config/links';
+import { site } from '~/config/site';
 import type { gsap as Gsap } from 'gsap';
 
 const page = ref<HTMLElement | null>(null);
@@ -69,6 +70,25 @@ const brand = {
   mascot: `${baseURL}brand/chaenggimi.svg`,
 };
 
+useSeoMeta({
+  title: site.title,
+  description: site.description,
+  ogType: 'website',
+  ogSiteName: site.name,
+  ogTitle: site.title,
+  ogDescription: site.description,
+  ogUrl: site.url,
+  ogLocale: 'ko_KR',
+  ogImage: `${site.url}brand/social.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: 'PackPing 로고와 보라색 가방을 멘 마스코트 챙김이',
+  twitterCard: 'summary_large_image',
+  twitterTitle: site.title,
+  twitterDescription: site.description,
+  twitterImage: `${site.url}brand/social.png`,
+  twitterImageAlt: 'PackPing 로고와 마스코트 챙김이',
+});
 
 const guideSteps = [
   {
@@ -175,6 +195,51 @@ const privacy = [
   },
 ];
 
+// 질문과 답변, 사용 단계는 화면에 표시하는 데이터와 같은 원본을 사용합니다.
+useHead({
+  link: [
+    { rel: 'canonical', href: site.url },
+    { rel: 'sitemap', type: 'application/xml', href: `${baseURL}sitemap.xml` },
+  ],
+  script: [{
+    key: 'packping-structured-data',
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', '@id': `${site.url}#website`, name: site.name, url: site.url, inLanguage: 'ko' },
+        {
+          '@type': 'WebPage', '@id': `${site.url}#webpage`, name: site.title,
+          url: site.url, description: site.description, inLanguage: 'ko',
+          isPartOf: { '@id': `${site.url}#website` },
+          about: { '@id': `${site.url}#app` },
+          hasPart: [{ '@id': `${site.url}#faq` }, { '@id': `${site.url}#how` }],
+        },
+        {
+          '@type': 'WebApplication', '@id': `${site.url}#app`, name: site.name,
+          url: `${site.url}app/`, applicationCategory: 'ProductivityApplication',
+          operatingSystem: 'Web browser', inLanguage: 'ko',
+          description: questions[0].text,
+          featureList: ['장소별 물건과 할 일 관리', '완료와 완료 취소', '브라우저에 데이터 저장', '로그인 없이 사용'],
+        },
+        {
+          '@type': 'FAQPage', '@id': `${site.url}#faq`, inLanguage: 'ko',
+          mainEntity: questions.map((question) => ({
+            '@type': 'Question', name: question.title,
+            acceptedAnswer: { '@type': 'Answer', text: question.text },
+          })),
+        },
+        {
+          '@type': 'HowTo', '@id': `${site.url}#how`, name: 'PackPing 시작하는 방법',
+          inLanguage: 'ko', step: guideSteps.map((step, index) => ({
+            '@type': 'HowToStep', position: index + 1, name: step.title,
+            text: step.text, url: `${site.url}#guide-step-${index + 1}`,
+          })),
+        },
+      ],
+    }).replace(/</g, '\\u003c'),
+  }],
+});
 </script>
 
 <template>

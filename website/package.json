@@ -10,7 +10,8 @@
     "brand:generate": "node ../scripts/generate_brand_assets.mjs",
     "predev": "node scripts/prepare-assets.mjs",
     "pregenerate": "node scripts/prepare-assets.mjs",
-    "assets:prepare": "node scripts/prepare-assets.mjs"
+    "assets:prepare": "node scripts/prepare-assets.mjs",
+    "test:generated": "node --test scripts/generated.test.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

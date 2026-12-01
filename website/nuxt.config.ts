@@ -1,3 +1,5 @@
+import { site } from './config/site';
+
 const baseURL = '/PackPing/';
 
 export default defineNuxtConfig({
@@ -19,7 +21,7 @@ export default defineNuxtConfig({
     baseURL,
     head: {
       htmlAttrs: { lang: 'ko' },
-      title: 'PackPing',
+      title: site.title,
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: `${baseURL}brand/app-icon.svg` },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${baseURL}favicon.png` },
@@ -28,7 +30,7 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: '나가기 전에, 챙겼어요? PackPing 준비물 체크리스트',
+          content: site.description,
         },
       ],
     },
