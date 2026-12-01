@@ -15,12 +15,12 @@ class PackPingApp extends StatelessWidget {
         seedColor: PackColors.purple,
         primary: PackColors.purple,
         secondary: const Color(0xFF39C3B6),
-        surface: PackColors.paper,
+        surface: Colors.white,
         onSurface: PackColors.ink,
       ),
-      scaffoldBackgroundColor: PackColors.paper,
+      scaffoldBackgroundColor: PackColors.background,
       appBarTheme: const AppBarTheme(
-        backgroundColor: PackColors.paper,
+        backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
@@ -42,7 +42,7 @@ class PackPingApp extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
@@ -50,37 +50,37 @@ class PackPingApp extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(80, 48),
           foregroundColor: PackColors.ink,
-          side: const BorderSide(color: Color(0xFFDADDD5), width: 1),
+          side: const BorderSide(color: PackColors.line),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: const Color(0xFFF7F8FA),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 18,
+          horizontal: 16,
+          vertical: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: Color(0xFFDADDD5), width: 1),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: PackColors.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: Color(0xFFDADDD5), width: 1),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: PackColors.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: PackColors.purple, width: 2),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.white,
-        selectedColor: PackColors.yellow,
-        side: const BorderSide(color: Color(0xFFDADDD5), width: 1),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        selectedColor: PackColors.softPurple,
+        side: const BorderSide(color: PackColors.line),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: const TextStyle(
           fontFamily: 'Pretendard',
           color: PackColors.ink,

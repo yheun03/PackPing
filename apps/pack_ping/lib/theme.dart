@@ -8,4 +8,8 @@ abstract final class PackColors {
   static const yellow = Color(0xFFFEEA77);
   static const lavender = Color(0xFFE8DBFF);
   static const orange = Color(0xFFF59917);
+  static const background = Color(0xFFF4F5F7);
+  static const line = Color(0xFFE5E8EB);
+  static const muted = Color(0xFF6B7684);
+  static const softPurple = Color(0xFFF2EDFF);
 }

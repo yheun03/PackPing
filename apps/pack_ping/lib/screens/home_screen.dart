@@ -438,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             subtitle: Text(
               item.isAction ? '할 일' : '챙길 물건',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF787A75)),
+              style: const TextStyle(fontSize: 12, color: PackColors.muted),
             ),
             value: item.done,
             onChanged: busy ? null : (v) => toggleItem(item, v!),
@@ -563,10 +563,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     onAcceptWithDetails: (details) => moveItem(details.data, id, label),
     builder: (_, candidates, rejected) => AnimatedContainer(
       duration: const Duration(milliseconds: 120),
-      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: candidates.isNotEmpty ? PackColors.mint : Colors.transparent,
-        borderRadius: BorderRadius.circular(28),
+        color: candidates.isNotEmpty
+            ? PackColors.softPurple
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: candidates.isNotEmpty ? PackColors.purple : Colors.transparent,
           width: 2,
@@ -671,31 +675,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final pending = items.where((i) => !i.done).toList();
     final done = items.where((i) => i.done).toList();
     final expanded = _expanded.contains(id ?? 'none');
-    final swatch = [
-      PackColors.mint,
-      PackColors.yellow,
-      PackColors.lavender,
-    ][(id?.hashCode ?? 0).abs() % 3];
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFE5E5DF)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x09000000),
-            offset: Offset(0, 5),
-            blurRadius: 18,
-          ),
-        ],
-        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: PackColors.line),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
           Container(
             decoration: BoxDecoration(
-              color: swatch,
+              color: PackColors.softPurple,
               borderRadius: BorderRadius.circular(20),
             ),
             padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
@@ -833,10 +825,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? '모두 완료했어요'
               : '$left개 남았어요',
           style: TextStyle(
-            fontSize: MediaQuery.sizeOf(context).width < 380 ? 32 : 38,
-            height: 1.12,
+            fontSize: MediaQuery.sizeOf(context).width < 380 ? 26 : 30,
+            height: 1.3,
             fontWeight: FontWeight.w800,
-            letterSpacing: -2,
+            letterSpacing: -1,
           ),
         ),
         if (total > 0) ...[
@@ -848,8 +840,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: done / total,
-                    minHeight: 9,
-                    backgroundColor: const Color(0xFFE6E2D8),
+                    minHeight: 6,
+                    backgroundColor: PackColors.line,
                     color: PackColors.purple,
                   ),
                 ),
@@ -914,29 +906,43 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
     appBar: AppBar(
-      title: Semantics(
-        header: true,
-        child: Image.asset(
-          'assets/brand/wordmark.png',
-          width: 152,
-          height: 40,
-          fit: BoxFit.contain,
-          alignment: Alignment.centerLeft,
-          semanticLabel: 'PackPing',
+      toolbarHeight: 64,
+      titleSpacing: 0,
+      title: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 700),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Image.asset(
+                      'assets/brand/wordmark.png',
+                      width: 136,
+                      height: 36,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.centerLeft,
+                      semanticLabel: 'PackPing',
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: busy ? null : load,
+                  tooltip: '새로고침',
+                  icon: const Icon(Icons.refresh),
+                ),
+                IconButton(
+                  onPressed: data == null ? null : settings,
+                  tooltip: '설정과 위젯 안내',
+                  icon: const Icon(Icons.tune),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-      actions: [
-        IconButton(
-          onPressed: busy ? null : load,
-          tooltip: '새로고침',
-          icon: const Icon(Icons.refresh),
-        ),
-        IconButton(
-          onPressed: data == null ? null : settings,
-          tooltip: '설정과 위젯 안내',
-          icon: const Icon(Icons.tune),
-        ),
-      ],
     ),
     body: Center(
       child: ConstrainedBox(
@@ -957,120 +963,231 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 48),
+                padding: const EdgeInsets.only(top: 24, bottom: 32),
                 children: [
-                  hero(),
-                  const SizedBox(height: 26),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          '어디에서 기억할까요?',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: hero(),
+                  ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            '장소 선택',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: busy ? null : managePlaces,
-                        child: const Text('장소 관리'),
-                      ),
-                    ],
+                        TextButton(
+                          onPressed: busy ? null : managePlaces,
+                          child: const Text('장소 관리'),
+                        ),
+                      ],
+                    ),
                   ),
+                  // 스크롤 영역은 화면 폭을 사용하고 양 끝 여백은 콘텐츠에 둡니다.
                   SingleChildScrollView(
+                    key: const ValueKey('place-filters'),
                     scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
                       children: [
                         filterChip('all', '전체'),
                         filterChip('none', '장소 없음'),
                         ...data!.places.map((p) => filterChip(p.id, p.name)),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: ActionChip(
-                            avatar: const Icon(Icons.add, size: 16),
-                            label: const Text('장소 등록'),
-                            onPressed: busy ? null : () => placeDialog(),
-                          ),
+                        ActionChip(
+                          avatar: const Icon(Icons.add, size: 16),
+                          label: const Text('장소 등록'),
+                          onPressed: busy ? null : () => placeDialog(),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  SegmentedButton<ItemKind>(
-                    segments: const [
-                      ButtonSegment(
-                        value: ItemKind.item,
-                        label: Text('챙길 물건'),
-                        icon: Icon(Icons.backpack_outlined),
-                      ),
-                      ButtonSegment(
-                        value: ItemKind.action,
-                        label: Text('할 일'),
-                        icon: Icon(Icons.task_alt),
-                      ),
-                    ],
-                    selected: {_quickKind},
-                    onSelectionChanged: busy
-                        ? null
-                        : (v) => setState(() => _quickKind = v.single),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: quickName,
-                    maxLength: 80,
-                    enabled: !busy,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => quickAdd(),
-                    decoration: InputDecoration(
-                      labelText: _quickKind == ItemKind.action
-                          ? '할 일 빠르게 등록'
-                          : '챙길 물건 빠르게 등록',
-                      hintText: _quickPlace == null
-                          ? (_quickKind == ItemKind.action
-                                ? '예: 창문 닫기, 가스 확인하기'
-                                : '예: 사원증, 에어팟, 충전기')
-                          : '${selectedPlaceName()}에서 ${_quickKind == ItemKind.action ? '할 일' : '챙길 물건'}',
-                      counterText: '',
-                      suffixIcon: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: IconButton.filled(
-                          style: IconButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            backgroundColor: PackColors.purple,
-                          ),
-                          tooltip: '물건 추가',
-                          onPressed: busy ? null : quickAdd,
-                          icon: const Icon(Icons.add),
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                '빠르게 등록',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: busy ? null : () => itemDialog(),
+                              child: const Text('자세히 등록'),
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 8),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 56),
+                          child: SegmentedButton<ItemKind>(
+                            key: const ValueKey('quick-kind-tabs'),
+                            expandedInsets: EdgeInsets.zero,
+                            showSelectedIcon: false,
+                            style: SegmentedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 0,
+                              ),
+                              visualDensity: VisualDensity.standard,
+                              backgroundColor: const Color(0xFFF7F8FA),
+                              foregroundColor: PackColors.muted,
+                              selectedBackgroundColor: PackColors.softPurple,
+                              selectedForegroundColor: PackColors.purple,
+                              side: const BorderSide(color: PackColors.line),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              textStyle: const TextStyle(
+                                fontFamily: 'Pretendard',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            segments: [
+                              ButtonSegment(
+                                value: ItemKind.item,
+                                label: ConstrainedBox(
+                                  constraints: const BoxConstraints(minHeight: 56),
+                                  child: const Center(child: Text('챙길 물건')),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: ItemKind.action,
+                                label: ConstrainedBox(
+                                  constraints: const BoxConstraints(minHeight: 56),
+                                  child: const Center(child: Text('할 일')),
+                                ),
+                              ),
+                            ],
+                            selected: {_quickKind},
+                            onSelectionChanged: busy
+                                ? null
+                                : (v) => setState(() => _quickKind = v.single),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          key: const ValueKey('quick-name-input'),
+                          controller: quickName,
+                          maxLength: 80,
+                          enabled: !busy,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => quickAdd(),
+                          decoration: InputDecoration(
+                            hintText: _quickPlace == null
+                                ? (_quickKind == ItemKind.action
+                                      ? '예: 창문 닫기, 가스 확인하기'
+                                      : '예: 사원증, 에어팟, 충전기')
+                                : '${selectedPlaceName()}에서 ${_quickKind == ItemKind.action ? '할 일' : '챙길 물건'}',
+                            labelText: _quickKind == ItemKind.action
+                                ? '할 일 빠르게 등록'
+                                : '챙길 물건 빠르게 등록',
+                            counterText: '',
+                            suffixIcon: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: IconButton.filled(
+                                style: IconButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  backgroundColor: PackColors.purple,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                tooltip: '물건 추가',
+                                onPressed: busy ? null : quickAdd,
+                                icon: const Icon(Icons.add),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        suggestionChips(),
+                      ],
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: Text(
+                      '내 목록',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  suggestionChips(),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: busy ? null : () => itemDialog(),
-                      child: const Text('자세히 등록'),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
                   if (data!.items.isEmpty && _filter == 'all')
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: Text('등록한 항목이 없어요.')),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 28,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Column(
+                        children: [
+                          Icon(
+                            Icons.checklist_rounded,
+                            size: 32,
+                            color: PackColors.muted,
+                          ),
+                          SizedBox(height: 12),
+                          Text(
+                            '등록한 항목이 없어요.',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            '위에서 물건이나 할 일을 추가해보세요.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: PackColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
                     )
                   else
-                    ...visibleGroups(),
-                  const SizedBox(height: 12),
-                  Text(
-                    isMobile
-                        ? '이 기기에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.'
-                        : '이 브라우저에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF505050),
+                    ...visibleGroups().map(
+                      (group) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: group,
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    child: Text(
+                      isMobile
+                          ? '이 기기에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.'
+                          : '이 브라우저에만 저장돼요. 다른 기기와 자동으로 동기화하지 않아요.',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: PackColors.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -1083,17 +1200,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       data!.places.where((p) => p.id == _quickPlace).firstOrNull?.name ??
       '장소 없음';
   Widget filterChip(String value, String label) {
-    final chip = Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: _filter == value,
-        onSelected: busy ? null : (_) => setState(() => _filter = value),
+    final chip = ChoiceChip(
+      label: Text(label),
+      selected: _filter == value,
+      showCheckmark: false,
+      labelStyle: TextStyle(
+        color: _filter == value ? PackColors.purple : PackColors.ink,
+        fontSize: 13,
+        fontWeight: _filter == value ? FontWeight.w700 : FontWeight.w500,
       ),
+      onSelected: busy ? null : (_) => setState(() => _filter = value),
     );
-    return value == 'all'
-        ? chip
-        : placeDropTarget(value == 'none' ? null : value, label, chip);
+    return Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: value == 'all'
+          ? chip
+          : placeDropTarget(value == 'none' ? null : value, label, chip),
+    );
   }
 
   List<Widget> visibleGroups() {
@@ -1147,8 +1270,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           const SizedBox(height: 6),
         ],
         Wrap(
-          spacing: 6,
-          runSpacing: 4,
+          spacing: 4,
+          runSpacing: 0,
           children: names.map((name) {
             final exists = data!.items.any(
               (i) =>
