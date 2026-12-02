@@ -9,6 +9,11 @@ const html = await readFile(path.join(root, 'index.html'), 'utf8');
 const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
 const attrs = (tag) => Object.fromEntries(Array.from(tag.matchAll(/([\w:-]+)="([^"]*)"/g), (match) => [match[1], match[2]]));
 
+test('Pages의 모든 자산과 링크는 소문자 저장소 경로를 사용한다', () => {
+  assert.ok(html.includes('/packping/'));
+  assert.ok(!html.includes('/PackPing/'));
+});
+
 test('정적 HTML에 본문, 접근성 탐색점과 질문의 답변을 포함한다', () => {
   assert.match(html, /<html[^>]*lang="ko"/);
   assert.equal((body.match(/<main\b/g) || []).length, 1);
@@ -26,10 +31,10 @@ test('모든 로컬 이미지가 존재하며 크기와 대체 텍스트를 제�
     const image = attrs(match[0]);
     assert.ok('alt' in image, `${image.src}: 대체 텍스트 누락`);
     assert.ok(Number(image.width) > 0 && Number(image.height) > 0, `${image.src}: 크기 누락`);
-    assert.ok(image.src.startsWith('/PackPing/'));
-    await stat(path.join(root, image.src.slice('/PackPing/'.length)));
+    assert.ok(image.src.startsWith('/packping/'));
+    await stat(path.join(root, image.src.slice('/packping/'.length)));
     for (const source of (image.srcset || '').split(',').filter(Boolean)) {
-      await stat(path.join(root, source.trim().split(' ')[0].slice('/PackPing/'.length)));
+      await stat(path.join(root, source.trim().split(' ')[0].slice('/packping/'.length)));
     }
   }
 });
@@ -44,7 +49,7 @@ test('모든 본문 바로가기와 사용 단계 링크에 대상이 있다', (
 test('canonical과 소셜 메타, FAQ 구조화 데이터가 본문과 일치한다', async () => {
   const canonical = Array.from(html.matchAll(/<link\b[^>]*>/g), (match) => attrs(match[0])).filter((link) => link.rel === 'canonical');
   assert.equal(canonical.length, 1);
-  assert.equal(canonical[0].href, 'https://yheun03.github.io/PackPing/');
+  assert.equal(canonical[0].href, 'https://yheun03.github.io/packping/');
   const meta = Array.from(html.matchAll(/<meta\b[^>]*>/g), (match) => attrs(match[0]));
   assert.equal(meta.find((item) => item.property === 'og:url')?.content, canonical[0].href);
   assert.match(meta.find((item) => item.property === 'og:image')?.content || '', /brand\/social\.png$/);

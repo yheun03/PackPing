@@ -1,5 +1,7 @@
 # PackPing 검증 기록
 
+2026-12-02부터 저장소 이름과 Pages 경로는 `packping`, `/packping/`, `/packping/app/`을 사용합니다. 아래의 `/PackPing/` 기록은 변경 전 검증 당시 경로입니다.
+
 최신 검증일: 2026-12-01, Asia/Seoul
 
 ## npm 통합 배포 명령

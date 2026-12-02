@@ -15,19 +15,19 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/':
             self.send_response(302)
-            self.send_header('Location', '/PackPing/')
+            self.send_header('Location', '/packping/')
             self.end_headers()
             return
-        if self.path == '/PackPing':
+        if self.path == '/packping':
             self.send_response(301)
-            self.send_header('Location', '/PackPing/')
+            self.send_header('Location', '/packping/')
             self.end_headers()
             return
-        if not self.path.startswith('/PackPing/'):
+        if not self.path.startswith('/packping/'):
             self.send_error(404)
             return
-        self.path = self.path.removeprefix('/PackPing')
+        self.path = self.path.removeprefix('/packping')
         super().do_GET()
 
-print(f'Preview: http://127.0.0.1:{args.port}/PackPing/', flush=True)
+print(f'Preview: http://127.0.0.1:{args.port}/packping/', flush=True)
 ThreadingHTTPServer(('127.0.0.1', args.port), partial(Handler, directory=str(root))).serve_forever()

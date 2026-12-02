@@ -1,10 +1,10 @@
 import { site } from './config/site';
 
-const baseURL = '/PackPing/';
+const baseURL = '/packping/';
 
 export default defineNuxtConfig({
   ssr: true,
-  nitro: { prerender: { ignore: ['/PackPing/app/', '/app/'] } },
+  nitro: { prerender: { ignore: ['/packping/app/', '/app/'] } },
   devtools: { enabled: false },
   hooks: {
     'build:manifest': (manifest) => {

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const repo = 'yheun03/PackPing';
+const repo = 'yheun03/packping';
 const workflow = 'pages.yml';
 const checkOnly = process.argv.slice(2).includes('--check');
 
@@ -31,8 +31,8 @@ try {
   run('gh', ['--version']);
   run('gh', ['auth', 'status', '--hostname', 'github.com']);
   const origin = run('git', ['remote', 'get-url', 'origin']);
-  if (!/^https:\/\/github\.com\/yheun03\/PackPing(?:\.git)?\/?$|^git@github\.com:yheun03\/PackPing(?:\.git)?$/.test(origin)) {
-    throw new Error('origin이 yheun03/PackPing 저장소인지 확인하세요.');
+  if (!/^https:\/\/github\.com\/yheun03\/packping(?:\.git)?\/?$|^git@github\.com:yheun03\/packping(?:\.git)?$/.test(origin)) {
+    throw new Error('origin이 yheun03/packping 저장소인지 확인하세요.');
   }
   if (run('git', ['branch', '--show-current']) !== 'main') {
     throw new Error('배포는 main 브랜치에서 실행하세요.');
@@ -83,7 +83,7 @@ try {
   }
   console.log(deployment.url);
   run('gh', ['run', 'watch', String(deployment.databaseId), '--repo', repo, '--exit-status'], true);
-  console.log('배포 완료\n홈페이지: https://yheun03.github.io/PackPing/\n웹 앱: https://yheun03.github.io/PackPing/app/');
+  console.log('배포 완료\n홈페이지: https://yheun03.github.io/packping/\n웹 앱: https://yheun03.github.io/packping/app/');
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

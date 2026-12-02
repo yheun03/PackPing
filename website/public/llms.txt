@@ -4,10 +4,10 @@
 
 ## 공식 페이지
 
-- [앱 소개와 사용 가이드](https://yheun03.github.io/PackPing/): 기능, 3단계 시작 방법, 개인정보 안내와 질문에 대한 답변.
-- [웹 체크리스트](https://yheun03.github.io/PackPing/app/): 로그인 없이 사용하는 웹 앱.
-- [지원 기능](https://yheun03.github.io/PackPing/#platforms): 웹, iOS, Android의 기능 차이.
-- [자주 묻는 질문](https://yheun03.github.io/PackPing/#faq): 위치 권한, 알림과 데이터 저장 안내.
+- [앱 소개와 사용 가이드](https://yheun03.github.io/packping/): 기능, 3단계 시작 방법, 개인정보 안내와 질문에 대한 답변.
+- [웹 체크리스트](https://yheun03.github.io/packping/app/): 로그인 없이 사용하는 웹 앱.
+- [지원 기능](https://yheun03.github.io/packping/#platforms): 웹, iOS, Android의 기능 차이.
+- [자주 묻는 질문](https://yheun03.github.io/packping/#faq): 위치 권한, 알림과 데이터 저장 안내.
 
 ## 정확히 구분할 내용
 

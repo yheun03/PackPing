@@ -88,14 +88,14 @@ App Store와 Google Play는 출시 준비 중입니다. 현재는 로컬 실행�
 
 ## 개발자 안내
 
-이 아래에는 프로젝트 구조와 로컬 실행, 빌드, 배포 준비 방법을 정리했습니다. 앱 표시 이름과 저장소 이름은 `PackPing`, Dart 패키지 이름은 `pack_ping`입니다.
+이 아래에는 프로젝트 구조와 로컬 실행, 빌드, 배포 준비 방법을 정리했습니다. 앱 표시 이름은 `PackPing`, 저장소 이름은 `packping`, Dart 패키지 이름은 `pack_ping`입니다.
 
 ### 프로젝트 구조
 
 하나의 Flutter 프로젝트에서 iOS, Android, 웹의 모델, 저장 규칙과 주요 화면을 공유합니다. 위젯과 위치 알림은 플랫폼별 네이티브 코드로 구현하며, 소개 홈페이지는 같은 저장소의 Nuxt 3, Vue 3, SCSS 프로젝트로 관리합니다. 위치 감시는 iOS의 Core Location과 Android의 Geofencing API를 사용하며, 장소 수정과 삭제 시 감시 목록도 갱신합니다.
 
 ```text
-PackPing/
+packping/
 ├── apps/pack_ping/
 │   ├── lib/
 │   │   ├── main.dart, app.dart        # 공통 진입점과 디자인 테마
@@ -167,7 +167,7 @@ flutter build ios --simulator
 cd website
 npm ci
 npm run dev
-# http://localhost:3000/PackPing/
+# http://localhost:3000/packping/
 npm run generate
 ```
 
@@ -188,10 +188,10 @@ Android 테스트는 **개발용 에뮬레이터에서만** 실행하세요. 테
 
 ### GitHub Pages 통합 배포
 
-저장소 이름의 대소문자를 그대로 사용합니다.
+저장소 이름과 Pages 경로는 소문자 `packping`을 사용합니다.
 
-- `/PackPing/`: Nuxt 정적 소개 홈페이지
-- `/PackPing/app/`: Flutter 웹 앱
+- `/packping/`: Nuxt 정적 소개 홈페이지
+- `/packping/app/`: Flutter 웹 앱
 
 배포는 저장소 루트에서 실행합니다. GitHub Actions가 Nuxt와 Flutter를 함께 빌드하고 배포하며, 명령은 배포 성공 또는 실패가 확인될 때까지 진행 상황을 표시합니다. 로컬에는 Node.js, Git, GitHub CLI가 필요하고 Flutter SDK는 없어도 됩니다.
 
@@ -205,7 +205,7 @@ gh auth login
 
 GitHub 저장소의 Settings > Pages > Source를 **GitHub Actions**로 선택합니다. `.github/workflows/pages.yml`을 포함한 변경을 GitHub의 기본 브랜치 `main`에 먼저 반영해야 합니다. 계정에는 저장소의 Actions 실행 권한이 필요합니다.
 
-저장소에 접근할 수 있는데 Pages API가 `HTTP 404`를 반환하면 Pages가 아직 활성화되지 않은 상태입니다. [PackPing Pages 설정](https://github.com/yheun03/PackPing/settings/pages)에서 Source를 선택하면 됩니다. 저장소 자체에도 접근하지 못할 때는 로그인 계정과 저장소 권한을 먼저 확인하세요.
+저장소에 접근할 수 있는데 Pages API가 `HTTP 404`를 반환하면 Pages가 아직 활성화되지 않은 상태입니다. [PackPing Pages 설정](https://github.com/yheun03/packping/settings/pages)에서 Source를 선택하면 됩니다. 저장소 자체에도 접근하지 못할 때는 로그인 계정과 저장소 권한을 먼저 확인하세요.
 
 이후 변경을 커밋하고 `origin/main`에 push한 다음 루트에서 실행합니다.
 
@@ -221,20 +221,20 @@ npm run deploy
 npm run deploy -- --check
 ```
 
-현재 작업에서 외부 배포는 실행하지 않았습니다. 위 `npm run deploy`는 실제 공개 사이트를 갱신하는 명령입니다. GitHub Actions 화면의 `Publish PackPing Pages`에서 직접 실행하는 방법도 유지합니다. 자동 push 배포는 설정하지 않았습니다.
+위 `npm run deploy`는 실제 공개 사이트를 갱신하는 명령입니다. GitHub Actions 화면의 `Publish PackPing Pages`에서 직접 실행하는 방법도 유지합니다. 자동 push 배포는 설정하지 않았습니다.
 
 로컬에서 배포 결과를 미리 확인하려면 Flutter SDK와 Python 3도 준비한 뒤 다음을 실행합니다.
 
 ```sh
 npm run build:web
 npm run preview:web
-# http://127.0.0.1:4173/PackPing/
-# http://127.0.0.1:4173/PackPing/app/
+# http://127.0.0.1:4173/packping/
+# http://127.0.0.1:4173/packping/app/
 ```
 
-스크립트는 Nuxt와 Flutter를 각각 빌드하고 `dist/`에 합칩니다. Flutter는 `--base-href /PackPing/app/`을 사용합니다. 홈페이지 자산은 `_nuxt/`, 앱 자산은 `app/` 안에 있어 경로가 겹치지 않습니다. 기존 Nuxt 결과에 `app/`이 있거나 Flutter base href가 다르면 합치기를 중단합니다. 홈페이지의 웹 앱 버튼은 일반 링크이며 Flutter를 미리 로드하지 않습니다.
+스크립트는 Nuxt와 Flutter를 각각 빌드하고 `dist/`에 합칩니다. Flutter는 `--base-href /packping/app/`을 사용합니다. 홈페이지 자산은 `_nuxt/`, 앱 자산은 `app/` 안에 있어 경로가 겹치지 않습니다. 기존 Nuxt 결과에 `app/`이 있거나 Flutter base href가 다르면 합치기를 중단합니다. 홈페이지의 웹 앱 버튼은 일반 링크이며 Flutter를 미리 로드하지 않습니다.
 
-`dist/`의 내용이 프로젝트 사이트의 루트이며 `PackPing/` 폴더를 한 번 더 감싸면 안 됩니다. 스토어 제출은 별도로 준비합니다.
+`dist/`의 내용이 프로젝트 사이트의 루트이며 `packping/` 폴더를 한 번 더 감싸면 안 됩니다. 스토어 제출은 별도로 준비합니다.
 
 스토어 출시 후에는 `website/config/links.ts`의 `appStore`, `googlePlay`에 실제 주소를 입력합니다. 현재 값은 `null`이고 홈페이지에 출시 준비 중으로 표시합니다.
 

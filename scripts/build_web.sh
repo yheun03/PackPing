@@ -8,5 +8,5 @@ npm run brand:generate
 npm run generate
 cd "$PROJECT_ROOT/apps/pack_ping"
 "$FLUTTER_BIN" pub get
-"$FLUTTER_BIN" build web --base-href /PackPing/app/
+"$FLUTTER_BIN" build web --base-href /packping/app/
 python3 "$PROJECT_ROOT/scripts/assemble_web.py"

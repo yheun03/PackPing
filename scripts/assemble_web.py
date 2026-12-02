@@ -11,8 +11,8 @@ if not (website / 'index.html').is_file() or not (app / 'index.html').is_file():
     raise SystemExit('Build website and Flutter web first.')
 if (website / 'app').exists():
     raise SystemExit('Nuxt output already contains app/: resolve the path collision first.')
-if '<base href="/PackPing/app/">' not in (app / 'index.html').read_text():
-    raise SystemExit('Flutter web requires --base-href /PackPing/app/.')
+if '<base href="/packping/app/">' not in (app / 'index.html').read_text():
+    raise SystemExit('Flutter web requires --base-href /packping/app/.')
 if output.exists():
     shutil.rmtree(output)
 shutil.copytree(website, output)

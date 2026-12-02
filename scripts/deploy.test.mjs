@@ -20,7 +20,7 @@ const tool = path.basename(process.argv[1]);
 const scenario = process.env.DEPLOY_TEST_SCENARIO;
 fs.appendFileSync(process.env.DEPLOY_TEST_LOG, JSON.stringify({tool, args}) + '\\n');
 if (tool === 'git') {
-  if (args[0] === 'remote') console.log(scenario === 'wrong-repo' ? 'https://github.com/example/other.git' : 'git@github.com:yheun03/PackPing.git');
+  if (args[0] === 'remote') console.log(scenario === 'wrong-repo' ? 'https://github.com/example/other.git' : 'git@github.com:yheun03/packping.git');
   if (args[0] === 'branch') console.log(scenario === 'wrong-branch' ? 'feature' : 'main');
   if (args[0] === 'status' && scenario === 'dirty') console.log(' M website/pages/index.vue');
   if (args[0] === 'rev-parse') console.log('abc123');
@@ -95,10 +95,12 @@ test('dispatch pins the revision and watches only the matching request', () => {
   assert.equal(result.status, 0, result.stderr);
   const dispatch = result.calls.find(({ args }) => args[0] === 'workflow');
   assert.ok(dispatch.args.includes('revision=abc123'));
+  assert.ok(dispatch.args.includes('yheun03/packping'));
   const watch = result.calls.find(({ args }) => args[1] === 'watch');
   assert.equal(watch.args[2], '42');
   assert.ok(watch.args.includes('--exit-status'));
   assert.match(result.stdout, /배포 완료/);
+  assert.ok(result.stdout.includes('https://yheun03.github.io/packping/app/'));
 });
 
 test('failed remote build returns failure without reporting deployment success', () => {
