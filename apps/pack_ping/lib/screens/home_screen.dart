@@ -92,44 +92,71 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialog) => AlertDialog(
           scrollable: true,
+          titlePadding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+          actionsPadding: const EdgeInsets.all(20),
+          actionsAlignment: MainAxisAlignment.end,
           title: Text(item == null ? '항목 등록' : '항목 수정'),
           content: SizedBox(
             width: 360,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SegmentedButton<ItemKind>(
+                  expandedInsets: EdgeInsets.zero,
+                  showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(
-                      value: ItemKind.item,
-                      label: Text('챙길 물건'),
-                      icon: Icon(Icons.backpack_outlined),
-                    ),
-                    ButtonSegment(
-                      value: ItemKind.action,
-                      label: Text('할 일'),
-                      icon: Icon(Icons.task_alt),
-                    ),
+                    ButtonSegment(value: ItemKind.item, label: Text('챙길 물건')),
+                    ButtonSegment(value: ItemKind.action, label: Text('할 일')),
                   ],
                   selected: {kind},
                   onSelectionChanged: (v) => setDialog(() => kind = v.single),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
+                Text(
+                  kind == ItemKind.action ? '할 일' : '물건 이름',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: PackColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: name,
                   autofocus: true,
                   maxLength: 80,
                   decoration: InputDecoration(
-                    labelText: kind == ItemKind.action ? '할 일' : '물건 이름',
+                    hintText: kind == ItemKind.action ? '예: 창문 닫기' : '예: 사원증',
                     errorText: nameError,
                   ),
                   onChanged: (_) {
                     if (nameError != null) setDialog(() => nameError = null);
                   },
                 ),
+                const SizedBox(height: 8),
+                const Text(
+                  '장소',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: PackColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: placeId ?? '',
-                  decoration: const InputDecoration(labelText: '장소'),
+                  isExpanded: true,
+                  dropdownColor: PackColors.paper,
+                  borderRadius: BorderRadius.circular(6),
+                  style: const TextStyle(
+                    fontFamily: packFontFamily,
+                    fontFamilyFallback: packFontFallback,
+                    fontSize: 15,
+                    color: PackColors.ink,
+                  ),
+                  decoration: const InputDecoration(),
                   items: [
                     const DropdownMenuItem(value: '', child: Text('장소 없음')),
                     ...data!.places.map(
@@ -1044,27 +1071,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             key: const ValueKey('quick-kind-tabs'),
                             expandedInsets: EdgeInsets.zero,
                             showSelectedIcon: false,
-                            style: SegmentedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 0,
-                              ),
-                              visualDensity: VisualDensity.standard,
-                              backgroundColor: PackColors.paper,
-                              foregroundColor: PackColors.muted,
-                              selectedBackgroundColor: PackColors.yellow,
-                              selectedForegroundColor: PackColors.ink,
-                              side: const BorderSide(color: PackColors.line),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              textStyle: const TextStyle(
-                                fontFamily: packFontFamily,
-                                fontFamilyFallback: packFontFallback,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
                             segments: [
                               ButtonSegment(
                                 value: ItemKind.item,
