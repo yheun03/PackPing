@@ -65,7 +65,7 @@ struct PackingView: View {
     switch family {
     case .systemLarge: return 6
     case .systemMedium: return 4
-    case .accessoryRectangular: return 1
+    case .accessoryRectangular: return 3
     default: return 2
     }
   }
@@ -74,33 +74,38 @@ struct PackingView: View {
   var body: some View {
     Group {
       if lockScreen {
-        if let item = entry.items.first {
-          Button(intent: CompletePackingItem(itemID: item.id)) {
-            VStack(alignment: .leading, spacing: 4) {
-              HStack(spacing: 6) {
-                Text(item.place == "장소 없음" ? item.place : "\(item.place)에서")
-                  .font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                  .layoutPriority(1)
-                Spacer(minLength: 0)
-                if remaining > 0 {
-                  Text("+\(remaining)개")
-                    .font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                }
-              }
-              HStack(spacing: 7) {
-                Image(systemName: item.action ? "circle.dotted" : "circle")
-                  .font(.system(size: 17, weight: .medium))
-                Text(item.name)
-                  .font(.system(size: 21, weight: .bold))
-                  .lineLimit(1).minimumScaleFactor(0.8)
-                  .frame(maxWidth: .infinity, alignment: .leading)
-              }
+        if !entry.items.isEmpty {
+          VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+              Text("확인할 \(entry.items.count)개")
+              Spacer(minLength: 0)
+              if remaining > 0 { Text("+\(remaining)개 더") }
             }
-            .foregroundStyle(.primary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-          }.buttonStyle(.plain)
-            .accessibilityLabel("\(item.place)에서 \(item.name), 누르면 완료")
+            .font(.system(size: 10, weight: .semibold))
+            .lineLimit(1)
+            ForEach(Array(entry.items.prefix(limit))) { item in
+              Button(intent: CompletePackingItem(itemID: item.id)) {
+                HStack(spacing: 4) {
+                  Image(systemName: item.action ? "circle.dotted" : "circle")
+                    .font(.system(size: 11))
+                  Text(item.name)
+                    .font(.system(size: 12, weight: .semibold))
+                    .layoutPriority(1)
+                  Spacer(minLength: 0)
+                  Text(item.place)
+                    .font(.system(size: 10))
+                    .frame(maxWidth: 48, alignment: .trailing)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+              }
+              .buttonStyle(.plain)
+              .accessibilityLabel("\(item.place), \(item.action ? "할 일" : "챙길 물건"), \(item.name), 누르면 완료")
+            }
+          }
+          .foregroundStyle(.primary)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else { Text(emptyTitle).font(.caption).lineLimit(2) }
       } else {
         VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 10) {
@@ -162,7 +167,7 @@ struct PackPingWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: PackingProvider()) { PackingView(entry: $0) }
       .configurationDisplayName("PackPing 물건과 할 일")
-      .description("어디서 무엇을 챙기고 할지 확인해요. 소형 2개, 중형 4개, 대형 6개. 누른 항목만 완료해요.")
+      .description("어디서 무엇을 챙기고 할지 확인해요. 잠금화면 3개, 소형 2개, 중형 4개, 대형 6개. 누른 항목만 완료해요.")
       .supportedFamilies([.accessoryRectangular, .systemSmall, .systemMedium, .systemLarge])
   }
 }

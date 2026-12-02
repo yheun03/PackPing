@@ -71,7 +71,7 @@ class PackStoreTest {
         val manager = context.getSystemService(android.app.NotificationManager::class.java)
         val notification = manager.activeNotifications.single { it.tag == "test:home" }.notification
         assertEquals("[테스트] 집에서 확인할 2개", notification.extras.getString(android.app.Notification.EXTRA_TITLE))
-        assertTrue(notification.extras.getString(android.app.Notification.EXTRA_TEXT)!!.contains("할 일: 창문 닫기"))
+        assertTrue(notification.extras.getString(android.app.Notification.EXTRA_TEXT)!!.contains("할 일 1개: 창문 닫기"))
         assertFalse(notification.extras.getString(android.app.Notification.EXTRA_TEXT)!!.contains("충전기"))
         assertEquals(2, PackStore.exit(context, "home").size)
         assertTrue(PackStore.exit(context, "home").isEmpty())
@@ -80,4 +80,17 @@ class PackStoreTest {
         assertEquals("action", action.getString("kind"))
         assertEquals(3, action.getInt("registrations"))
     }
+    @Test fun notificationGroupsMultipleItemsWithoutRepeatingLabels() {
+        val state = PackStore.read(context)
+        val items = PackStore.pending(state, "home", true) + org.json.JSONObject()
+            .put("id", "window").put("name", "창문 닫기").put("kind", "action")
+        PackGeofences.notify(context, "home", items, true)
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        val notification = manager.activeNotifications.single { it.tag == "test:home" }.notification
+        val expected = "챙길 물건 2개: 노트북, 사원증\n할 일 1개: 창문 닫기"
+        assertEquals(expected, notification.extras.getString(android.app.Notification.EXTRA_TEXT))
+        assertEquals(expected, notification.extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT).toString())
+        assertEquals("[테스트] 집에서 확인할 3개", notification.extras.getString(android.app.Notification.EXTRA_TITLE))
+    }
+
 }

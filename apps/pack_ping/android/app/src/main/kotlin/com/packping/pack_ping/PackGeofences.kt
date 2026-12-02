@@ -87,7 +87,11 @@ object PackGeofences {
         val state = PackStore.read(c)
         val places = state.getJSONArray("places")
         val place = (0 until places.length()).map { places.getJSONObject(it) }.find { it.getString("id") == placeId }?.getString("name") ?: "이 장소"
-        val names = items.joinToString("\n") { "${if (it.optString("kind") == "action") "할 일" else "챙기기"}: ${it.getString("name")}" }
+        val names = listOf(false, true).mapNotNull { action ->
+            val group = items.filter { (it.optString("kind") == "action") == action }
+            if (group.isEmpty()) null
+            else "${if (action) "할 일" else "챙길 물건"} ${group.size}개: ${group.joinToString(", ") { it.getString("name") }}"
+        }.joinToString("\n")
         val publicVersion = Notification.Builder(c, "packing").setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("PackPing").setContentText("확인할 물건과 할 일이 있어요.").build()
         val notification = Notification.Builder(c, "packing").setSmallIcon(R.drawable.ic_notification)

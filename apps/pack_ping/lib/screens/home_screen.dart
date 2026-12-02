@@ -638,12 +638,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
-            ...pending.map(
-              (i) => Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('${i.isAction ? '할 일' : '챙기기'}: ${i.name}'),
-              ),
-            ),
+            for (final kind in ItemKind.values)
+              if (pending.any((i) => i.kind == kind))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '${kind == ItemKind.action ? '할 일' : '챙길 물건'} '
+                    '${pending.where((i) => i.kind == kind).length}개: '
+                    '${pending.where((i) => i.kind == kind).map((i) => i.name).join(', ')}',
+                  ),
+                ),
             const SizedBox(height: 12),
             Text(
               isMobile

@@ -67,10 +67,44 @@ void main() {
     await tester.tap(find.text('이탈 알림 미리보기').first);
     await tester.pumpAndSettle();
     expect(find.text('집 이탈 알림 미리보기'), findsOneWidget);
-    expect(find.text('할 일: 창문 닫기'), findsOneWidget);
+    expect(find.text('할 일 1개: 창문 닫기'), findsOneWidget);
     expect(find.text('챙기기: 사원증'), findsNothing);
     expect(find.text('챙기기: 충전기'), findsNothing);
     expect(find.text('테스트 보내기'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  testWidgets('알림 미리보기는 같은 종류를 묶고 완료 항목과 다른 장소를 제외한다', (tester) async {
+    await ChecklistStore().update((s) {
+      s.places.addAll(fixture().places);
+      s.items.addAll(fixture().items);
+      s.items.addAll([
+        const PackingItem(id: 'wallet', name: '지갑', placeId: 'home'),
+        const PackingItem(id: 'keys', name: '열쇠', placeId: 'home'),
+      ]);
+    });
+    await screen(tester);
+    await tester.tap(find.text('이탈 알림 미리보기').first);
+    await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('집에서 확인할 3개')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text('챙길 물건 2개: 지갑, 열쇠')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.text('할 일 1개: 창문 닫기')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('사원증')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('충전기')),
+      findsNothing,
+    );
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   for (final allowed in [true, false]) {
     testWidgets('모바일 알림 테스트는 위치 권한 없이 알림 권한만 확인한다 $allowed', (tester) async {

@@ -99,9 +99,11 @@ final class PackLocation: NSObject, CLLocationManagerDelegate {
     let place = (state["places"] as? [[String: Any]] ?? []).first { $0["id"] as? String == placeID }?["name"] as? String ?? "이 장소"
     let content = UNMutableNotificationContent()
     content.title = "\(test ? "[테스트] " : "")\(place)에서 확인할 \(items.count)개"
-    content.body = items.compactMap { item -> String? in
-      guard let name = item["name"] as? String else { return nil }
-      return "\(item["kind"] as? String == "action" ? "할 일" : "챙기기"): \(name)"
+    content.body = [false, true].compactMap { action -> String? in
+      let names = items.filter { ($0["kind"] as? String == "action") == action }
+        .compactMap { $0["name"] as? String }
+      guard !names.isEmpty else { return nil }
+      return "\(action ? "할 일" : "챙길 물건") \(names.count)개: \(names.joined(separator: ", "))"
     }.joined(separator: "\n")
     content.sound = .default
     content.userInfo = ["placeId": placeID, "test": test]
