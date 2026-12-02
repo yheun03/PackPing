@@ -832,20 +832,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Row(
           children: [
             Expanded(
-              child: Text(
-                total == 0
-                    ? '챙길 물건과 할 일'
-                    : left == 0
-                    ? '모두 완료했어요'
-                    : '$left개 남았어요',
-                style: TextStyle(
-                  fontSize: MediaQuery.sizeOf(context).width < 380 ? 26 : 30,
-                  height: 1.3,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                  decoration: TextDecoration.underline,
-                  decorationColor: PackColors.yellow,
-                  decorationThickness: 5,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.transparent,
+                        PackColors.yellow,
+                        PackColors.yellow,
+                      ],
+                      stops: [0, .74, .74, 1],
+                    ),
+                  ),
+                  child: Text(
+                    total == 0
+                        ? '챙길 물건과 할 일'
+                        : left == 0
+                        ? '모두 완료했어요'
+                        : '$left개 남았어요',
+                    style: TextStyle(
+                      fontSize: MediaQuery.sizeOf(context).width < 380
+                          ? 26
+                          : 30,
+                      height: 1.3,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1,
+                    ),
+                  ),
                 ),
               ),
             ),
