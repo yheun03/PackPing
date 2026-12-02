@@ -6,6 +6,7 @@
     "deploy": "node scripts/deploy.mjs",
     "test:deploy": "node --test scripts/deploy.test.mjs",
     "build:web": "bash scripts/build_web.sh",
-    "preview:web": "python3 scripts/preview_web.py"
+    "preview:web": "python3 scripts/preview_web.py",
+    "assets:store": "node scripts/generate_store_assets.mjs"
   }
 }
