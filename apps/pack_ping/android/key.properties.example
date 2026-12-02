@@ -1,0 +1,7 @@
+# Copy to key.properties and replace all TODO values locally.
+# Keep the keystore outside the repository. Never commit real credentials.
+# An absolute path avoids resolving relative to android/app/.
+storeFile=/TODO_SECURE_DIRECTORY/packping-upload.jks
+storePassword=TODO_STORE_PASSWORD
+keyAlias=upload
+keyPassword=TODO_KEY_PASSWORD
